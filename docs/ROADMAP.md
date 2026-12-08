@@ -96,7 +96,7 @@ Ramas propuestas (se confirman con las combat arts reales de los archivos en la 
 - ✅ Analizar todos los `.pak` y carpetas: formato, compresión y qué contiene cada uno (`docs/INVENTARIO.md`)
 - ✅ Lector de `.pak` y decodificador de texturas
 - ✅ Decidido: pre-render de los modelos 3D a sprites (opción A)
-- ❌ Lista de combat arts y habilidades reales por héroe → confirmar las ramas de clase (pasa a la 0.11)
+- ✅ Lista de combat arts del Gladiador (0.11); las de los demás héroes, con su tanda en la 0.2/0.21
 - ✅ Plan de extracción: qué tanda va en cada versión
 
 ### 0.02 · Modelos 3D (prueba) ✅
@@ -134,9 +134,13 @@ Los personajes de Sacred son modelos 3D (Granny 1.2b), no sprites: se pre-render
 - ✅ Controles táctiles (joystick flotante), teclado y mando; APK y EXE automáticos con GitHub Actions
 - ✅ Actualizador rápido desde el primer día
 
-### 0.11 · Combat arts ❌
-- ❌ Recarga por tiempo (sin maná) y subida con runas
-- ❌ Hasta 5 combat arts equipadas
+### 0.11 · Combat arts ✅
+- ✅ Las 11 combat arts reales del Gladiador (nombres y descripciones de `global.res`, iconos originales de los atlas `GUI_SPELL`) con su animación propia pre-renderizada: Ataque, Golpe múltiple, Golpe duro, Patada de combate, Salto atronador, Hojas arrojadizas, Quebrantahuesos, Puño de los dioses, Pavor, Valor heroico y Mirada de dagas
+- ✅ Recarga por tiempo (sin maná): se lanzan solas cuando están listas y tienen objetivo
+- ✅ Runas: caen de los élites (y a veces de cualquiera) y suben el nivel (1–10): más daño, área y duración y algo menos de regeneración
+- ✅ Hasta 5 equipadas; al subir de nivel se elige entre 3 opciones (aprender, subir con runa o atributos)
+- ✅ Efectos: aturdir, miedo, empujones, aura de espinas, aura de valor, arma arrojada
+- ❌ Salto atronador todavía golpea en el sitio: el salto con desplazamiento va en la 0.13
 
 ### 0.12 · Combos ❌
 - ❌ Crear combos de hasta 4 combat arts en un solo ataque

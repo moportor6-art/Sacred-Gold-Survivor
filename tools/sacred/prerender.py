@@ -28,6 +28,7 @@ from render_gl import render  # noqa: E402
 from tex import Pak as TexPak, index as tex_index, decode  # noqa: E402
 
 DIRS = 16
+LOOPS = {'nu', 'rn'}  # animaciones en bucle; el resto se muestrea de principio a fin
 PITCH = 35.0
 HERO_PX = 80          # altura aproximada del héroe en píxeles de juego (escala 1)
 REF_HEIGHT = 77.6     # altura del Gladiador en unidades del modelo
@@ -180,7 +181,7 @@ def main():
                 for d in range(DIRS):
                     yaw = yaw_for_dir(d, fwd)
                     for i in range(n):
-                        t = A.length * i / n if mode != 'dt' else A.length * i / max(n - 1, 1)
+                        t = A.length * i / max(n - 1, 1) if mode not in LOOPS else A.length * i / n
                         ps = ch.frame(A, t)
                         tx = {p['tex']: texture(p['tex']) for p in ps if p['tex']}
                         tx = {k: v for k, v in tx.items() if v is not None}

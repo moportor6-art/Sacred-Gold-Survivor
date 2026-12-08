@@ -2,6 +2,7 @@
  * @module main
  * Arranque: pantalla de carga, menú, opciones, pausa, fin de partida y bucle de juego.
  */
+import { COMBAT_ARTS, caStats } from './combatarts.js';
 import { Game } from './game.js';
 import { HapticEngine } from './haptics.js';
 import { InputManager } from './input.js';
@@ -10,7 +11,7 @@ import { setQuality } from './sprites.js';
 import { Updater } from './updater.js';
 
 const $ = (id) => document.getElementById(id);
-const screens = ['loading', 'title', 'options', 'pause', 'gameover'];
+const screens = ['loading', 'title', 'options', 'pause', 'gameover', 'levelup'];
 
 function show(id) {
     for (const s of screens) $(s).hidden = s !== id;
@@ -61,6 +62,7 @@ function startGame() {
         aspect: settings.aspect,
         haptics,
         showFps: settings.showFps,
+        onLevelUp: (choices, player) => showLevelUp(choices, player),
         onGameOver: (run) => {
             const best = saveBest(run);
             $('goStats').textContent = `Sobreviviste ${fmtTime(run.time)} · nivel ${run.level} · ${run.kills} muertes`;
@@ -73,8 +75,36 @@ function startGame() {
     canvas.focus();
 }
 
+const STAT_ICONS = { vida: '❤', fuerza: '⚔', destreza: '➶' };
+
+function showLevelUp(choices, player) {
+    $('luLevel').textContent = player.level;
+    const box = $('luCards');
+    box.innerHTML = '';
+    for (const c of choices) {
+        const b = document.createElement('button');
+        b.className = 'card';
+        if (c.type === 'stat') {
+            b.innerHTML = `<div class="stat-icon">${STAT_ICONS[c.id] || '+'}</div><b>${c.name}</b><p>${c.desc}</p>`;
+        } else {
+            const ca = COMBAT_ARTS[c.id];
+            const s = caStats(c.id, c.level);
+            const tag = c.type === 'learn' ? '<span class="tag learn">Nueva combat art</span>' : `<span class="tag">Runa · nivel ${c.level}</span>`;
+            b.innerHTML = `<img src="./assets/sacred/icons/${c.id}.webp" alt="" />${tag}<b>${ca.name}</b><p>${ca.desc}</p><p class="dim">Regeneración: ${s.cd.toFixed(1)} s</p>`;
+        }
+        b.addEventListener('click', () => {
+            show(null);
+            game?.choose(c);
+            canvas.focus();
+        });
+        box.appendChild(b);
+    }
+    show('levelup');
+    box.firstChild?.focus();
+}
+
 function pause(on) {
-    if (!game || game.over) return;
+    if (!game || game.over || game.choosing) return;
     game.paused = on;
     show(on ? 'pause' : null);
 }

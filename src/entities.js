@@ -5,6 +5,7 @@
 import { CONFIG } from './config.js';
 import { HERO, MONSTERS, levelBonus } from './data.js';
 import { Animator, drawShadow } from './sprites.js';
+import { drawAura, drawStun } from './effects.js';
 
 export class Player {
     constructor(aspect) {
@@ -23,17 +24,30 @@ export class Player {
         this.invuln = 0;
         this.flash = 0;
         this.dead = false;
+        // combat arts: { id: nivel }, regeneración restante, lanzamiento en curso y buffs activos
+        this.arts = {};
+        this.artCd = {};
+        this.casting = null;
+        this.buffs = {};
+        this.t = 0;
     }
 
     applyLevel() {
         const b = levelBonus(this.level);
-        this.maxHp = b.maxHp;
-        this.damage = b.damage;
+        const bonus = this.bonus || { hp: 0, dmg: 1, speed: 1 };
+        this.maxHp = b.maxHp + bonus.hp;
+        this.damage = b.damage * bonus.dmg;
         this.attackRange = b.attackRange;
+        this.speedMul = bonus.speed;
+    }
+
+    get damageMul() {
+        return this.buffs.valor > 0 ? 1.4 : 1;
     }
 
     hurt(amount) {
         if (this.dead || this.invuln > 0) return false;
+        if (this.buffs.valor > 0) amount *= 0.7;
         this.hp -= amount;
         this.invuln = CONFIG.INVULN_AFTER_HIT;
         this.flash = 0.25;
@@ -47,6 +61,8 @@ export class Player {
 
     render(ctx) {
         drawShadow(ctx, this.x, this.y, 20);
+        if (this.buffs.dagas > 0) drawAura(ctx, this.x, this.y, 'dagas', this.t);
+        if (this.buffs.valor > 0) drawAura(ctx, this.x, this.y, 'valor', this.t);
         this.anim.draw(ctx, this.x, this.y, { flash: this.flash > 0 ? 0.6 : 0 });
     }
 }
@@ -70,6 +86,25 @@ export class Monster {
         this.hitDone = false;
         this.flash = 0;
         this.dead = false;
+        this.kx = 0; // empuje
+        this.ky = 0;
+        this.stunT = 0;
+        this.fearT = 0;
+        this.t = Math.random() * 10;
+    }
+
+    /** Empujón en dirección (dx, dy) con fuerza `f` (píxeles aprox.). Los élites aguantan más. */
+    push(dx, dy, f) {
+        const d = Math.hypot(dx, dy) || 1;
+        const k = this.def.elite ? 0.25 : 1;
+        this.kx += (dx / d) * f * 5 * k;
+        this.ky += (dy / d) * f * 5 * k;
+    }
+
+    stun(sec) {
+        this.stunT = Math.max(this.stunT, this.def.elite ? sec * 0.4 : sec);
+        this.state = 'stun';
+        this.anim.play('nu');
     }
 
     hurt(amount) {
@@ -81,7 +116,7 @@ export class Monster {
             return true;
         }
         // tambaleo corto si no está a mitad de un ataque (los élites no se inmutan)
-        if (this.state !== 'attack' && !this.def.elite) {
+        if (this.state === 'chase' && !this.def.elite) {
             this.state = 'stagger';
             this.stateT = 0.22;
             this.anim.playFor('gh', 0.25);
@@ -92,6 +127,7 @@ export class Monster {
     render(ctx) {
         drawShadow(ctx, this.x, this.y, this.radius * 1.3);
         this.anim.draw(ctx, this.x, this.y, { flash: this.flash > 0 ? 0.7 : 0 });
+        if (this.stunT > 0) drawStun(ctx, this.x, this.y - this.radius * 3.6, this.t);
         if (this.def.elite && this.hp < this.maxHp) {
             const w = 46;
             const y = this.y - this.radius * 4.2;

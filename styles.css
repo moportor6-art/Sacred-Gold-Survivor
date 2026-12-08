@@ -262,3 +262,71 @@ h2 {
 .sg-updater-buttons .btn {
     margin: 0;
 }
+
+/* ---------------------------------------------------------------- subida de nivel */
+.panel.wide {
+    width: min(760px, 94vw);
+}
+.cards {
+    display: flex;
+    gap: 12px;
+    justify-content: center;
+    flex-wrap: wrap;
+}
+.card {
+    flex: 1 1 200px;
+    max-width: 240px;
+    padding: 12px;
+    font: inherit;
+    color: #f4ead2;
+    text-align: center;
+    background: linear-gradient(180deg, #2a2010, #120d06);
+    border: 1px solid #7d6330;
+    border-radius: 6px;
+    cursor: pointer;
+}
+.card:hover,
+.card:focus {
+    border-color: #e9c36a;
+    box-shadow: 0 0 14px rgba(233, 195, 106, 0.35);
+    outline: none;
+}
+.card img {
+    width: 64px;
+    height: 64px;
+}
+.card .stat-icon {
+    width: 64px;
+    height: 64px;
+    margin: 0 auto;
+    display: grid;
+    place-items: center;
+    font-size: 34px;
+    border-radius: 50%;
+    background: radial-gradient(circle, #6b4f1a, #241a08);
+    border: 1px solid #7d6330;
+}
+.card .tag {
+    display: block;
+    margin-top: 6px;
+    font-size: 13px;
+    font-family: Georgia, serif;
+    color: #8affc0;
+}
+.card .tag.learn {
+    color: #ffd24a;
+}
+.card b {
+    display: block;
+    margin: 4px 0;
+    font-size: 19px;
+    font-weight: normal;
+    color: #e9c36a;
+}
+.card p {
+    margin: 0;
+    font-size: 13px;
+    font-family: Georgia, serif;
+    line-height: 1.35;
+    opacity: 0.85;
+}

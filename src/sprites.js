@@ -134,6 +134,13 @@ export class Animator {
         return this.once ? Math.min(f, a.n - 1) : f % a.n;
     }
 
+    /** Fracción reproducida de la animación actual (0..1). */
+    get progress() {
+        const a = this.anim();
+        if (!a) return Math.min(1, this.t / 0.6);
+        return Math.min(1, (this.t * a.fps) / a.n);
+    }
+
     /** Duración original de una animación (segundos, a velocidad 1). */
     baseDuration(mode = this.mode) {
         const a = this.anim(mode);

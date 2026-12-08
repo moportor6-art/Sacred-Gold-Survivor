@@ -14,7 +14,8 @@ export const HERO = {
     attackArc: 2.6, // radianes: barre un arco frente al héroe
     attackTime: 0.5, // lo que dura un golpe (la animación se acelera para durar esto)
     attackCooldown: 0.2, // pausa entre golpes
-    regen: 0.6 // vida por segundo
+    regen: 0.9, // vida por segundo
+    startArts: { ataque: 1 } // combat arts con las que empieza
 };
 
 /** Monstruos (id = carpeta del sprite). radius en píxeles de juego; attackTime = segundos que dura su golpe. */
@@ -62,11 +63,11 @@ export function pickWeighted(mix, r) {
     return entries[entries.length - 1][0];
 }
 
-/** Mejora automática al subir de nivel (hasta que lleguen las combat arts en la 0.11). */
+/** Mejora automática por nivel (pequeña: el grueso del poder viene de las combat arts). */
 export function levelBonus(level) {
     return {
-        maxHp: 120 + (level - 1) * 12,
-        damage: 24 * (1 + 0.12 * (level - 1)),
-        attackRange: 62 + Math.min(30, (level - 1) * 2)
+        maxHp: 120 + (level - 1) * 8,
+        damage: 24 * (1 + 0.06 * (level - 1)),
+        attackRange: 62 + Math.min(20, (level - 1) * 1.5)
     };
 }

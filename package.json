@@ -1,7 +1,7 @@
 {
     "name": "sacred-gold-survivor",
     "productName": "Sacred Gold Survivor",
-    "version": "0.10.0",
+    "version": "0.11.0",
     "description": "Fangame sin ánimo de lucro: Sacred Gold + Vampire Survivors. Android y Windows.",
     "main": "electron/main.js",
     "private": true,
@@ -44,5 +44,5 @@
         }
     },
     "nativeVersion": 1,
-    "versionLabel": "0.1"
+    "versionLabel": "0.11"
 }
