@@ -128,10 +128,8 @@ class Anim:
                 self.length = max(self.length, float(a['qt'][-1]))
 
 
-def pose(bones, names, anim=None, t=0.0, in_place=True):
-    """Matrices de deformación por hueso: inv(reposo) · animada (convención de filas).
-    Los huesos animados usan la jerarquía del archivo de animación."""
-    rest = rest_world(bones)
+def pose_world(bones, names, anim=None, t=0.0, in_place=True):
+    """Matrices mundo de cada hueso en el instante t (los animados usan la jerarquía de la animación)."""
     idx = {n: i for i, n in enumerate(names)}
     W = [None] * len(bones)
 
@@ -164,20 +162,77 @@ def pose(bones, names, anim=None, t=0.0, in_place=True):
 
     for i in range(len(bones)):
         world(i)
+    return W
+
+
+def pose(bones, names, anim=None, t=0.0, in_place=True):
+    """Matrices de deformación por hueso: inv(reposo) · animada (convención de filas)."""
+    rest = rest_world(bones)
+    W = pose_world(bones, names, anim, t, in_place)
     return [np.linalg.inv(rest[i]) @ W[i] for i in range(len(bones))]
 
 
+class Piece:
+    """Un .GRN (cuerpo o pieza de equipo) con su esqueleto propio, listo para posarse sobre el
+    esqueleto de otro modelo (por nombre de hueso)."""
+
+    def __init__(self, g, tex_map=None, drop=()):
+        self.bones = g.bones()
+        self.names = bone_names(g)
+        self.inv_rest = [np.linalg.inv(m) for m in rest_world(self.bones)]
+        tex_map = tex_map or {}
+        self.parts = []
+        for k, p in enumerate(parts(g)):
+            if k in drop:
+                continue
+            p = dict(p)
+            p['tex'] = tex_map.get(p['tex'], p['tex'])
+            self.parts.append(p)
+
+    def posed(self, world_by_name):
+        mats = []
+        for i, n in enumerate(self.names):
+            w = world_by_name.get(n)
+            mats.append(self.inv_rest[i] @ w if w is not None else np.eye(4))
+        return [dict(p, verts=skin(p, mats)) for p in self.parts]
+
+
+class Character:
+    """Cuerpo + piezas de equipo; el esqueleto del cuerpo manda."""
+
+    def __init__(self, body, pieces=()):
+        self.body = body
+        self.pieces = [body] + list(pieces)
+
+    def frame(self, anim=None, t=0.0):
+        W = pose_world(self.body.bones, self.body.names, anim, t)
+        wbn = {n: W[i] for i, n in enumerate(self.body.names)}
+        out = []
+        for pc in self.pieces:
+            out += pc.posed(wbn)
+        return out
+
+
 def skin(part, skinmats):
-    """Vértices deformados de una pieza."""
+    """Vértices deformados de una pieza (vectorizado)."""
     v = part['verts']
     ws, ties = part['weights'], part['ties']
     if not ws or not ties:
         return v
-    out = np.zeros_like(v, dtype=np.float64)
-    vh = np.hstack([v, np.ones((len(v), 1))])
-    for k, wl in enumerate(ws):
-        acc = np.zeros(4)
-        for b, w in wl:
-            acc += w * (vh[k] @ skinmats[ties[b]])
-        out[k] = acc[:3]
-    return out
+    cache = part.get('_skin')
+    if cache is None:
+        K = max(len(w) for w in ws)
+        idx = np.zeros((len(ws), K), np.int32)
+        wt = np.zeros((len(ws), K), np.float64)
+        for k, wl in enumerate(ws):
+            for j, (b, w) in enumerate(wl):
+                idx[k, j] = ties[b] if b < len(ties) else 0
+                wt[k, j] = w
+        cache = part['_skin'] = (idx, wt)
+    idx, wt = cache
+    mats = np.stack(skinmats)                       # (B,4,4)
+    vh = np.hstack([v, np.ones((len(v), 1))])       # (N,4)
+    out = np.zeros((len(v), 4))
+    for j in range(idx.shape[1]):
+        out += wt[:, j:j + 1] * np.einsum('ni,nij->nj', vh, mats[idx[:, j]])
+    return out[:, :3]

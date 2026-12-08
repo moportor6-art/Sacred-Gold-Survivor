@@ -1,41 +1,55 @@
 ---
 name: upscaling-sprites
-description: Escalar con IA (Real-ESRGAN por CPU) tandas de sprites de Sacred con transparencia limpia y sin parpadeo, y empaquetarlas en atlas WebP. Usar en cada tanda nueva de sprites.
+description: Generar los sprites de Sacred (Alta y Ultra) - texturas escaladas con IA y pre-render de los modelos 3D en 16 direcciones a atlas WebP. Usar en cada tanda nueva de personajes o monstruos.
 ---
 
-# Upscaling de sprites
+# Sprites de Sacred: texturas con IA + pre-render
 
-Método probado en el D2 (`tools/d2/upscale.py` y `tools/d2/pack.py` del repo
-D2-Resurrected-Survivor): copiarlos a `tools/sacred/` y adaptar solo la entrada.
+En Sacred los personajes son modelos 3D (Granny), no sprites. La calidad sale de renderizarlos a
+alta resolución con las texturas mejoradas, no de estirar sprites.
 
-## Método
+## Requisitos (una vez por sesión)
 
-1. **Modelo:** Real-ESRGAN x4 anime 6B (`RealESRGAN_x4plus_anime_6B.pth`), por CPU con PyTorch.
-   Se descarga de los releases de GitHub de xinntao/Real-ESRGAN (GitHub sí está permitido).
-2. **Color y transparencia por separado:**
-   - El color se escala con el modelo sobre un fondo neutro.
-   - La transparencia (alfa) se escala aparte con bicúbica + umbral suave, para que no salgan
-     halos ni bordes sucios.
-3. **x4 y luego bajar a x2 con Lanczos:** queda más nítido que un x2 directo.
-4. **Mezcla con el original** (`BLEND≈0.25` con Lanczos) para conservar la textura de Sacred y
-   evitar el "look plástico".
-5. **Recorte (trim)** de cada frame y guardar el desplazamiento respecto a los pies.
+```bash
+pip install --break-system-packages moderngl
+pip install --break-system-packages torch --index-url https://download.pytorch.org/whl/cpu
+apt-get install -y libegl1 libgl1-mesa-dri libegl-mesa0
+curl -sL -o /home/claude/models/RealESRGAN_x4plus_anime_6B.pth \
+  https://github.com/xinntao/Real-ESRGAN/releases/download/v0.2.2.4/RealESRGAN_x4plus_anime_6B.pth
+```
 
-## Antiparpadeo
+## Pasos para una tanda
 
-- Mismo modelo, misma mezcla y mismo fondo para todos los frames de una animación.
-- Comprobar: montaje de los frames de una dirección uno al lado del otro y mirarlo con Read.
-  Si un frame cambia de tono o de contorno, revisar ese frame.
+1. **Añadir la entidad** en `tools/sacred/entities.json`: modelo del cuerpo, cambios de textura,
+   piezas que no se dibujan, aspectos (piezas de equipo) y animaciones por modo
+   (`nu` quieto, `rn` correr, `a1` ataque, `gh` golpe, `dt` muerte) con nº de frames.
+   Para encontrar modelos y animaciones: nombres de `models.pak` (p. ej. `ORCW_*`, `SKLW_*`).
+   Revisarla antes con `preview.py` (hoja PNG + GIF).
+2. **Texturas con IA** (solo las que falten, se puede retomar):
+   ```bash
+   python3 -I prerender.py PAK /tmp/x --solo NUEVA --lista-texturas > /tmp/tex.txt
+   python3 -I upscale_tex.py MODELO.pth PAK/texture.pak /home/claude/stage/tex2x $(cat /tmp/tex.txt)
+   ```
+   Wrap en los bordes (las texturas se repiten), x4 → Lanczos a x2, mezcla 20 % con el original.
+3. **Pre-render** de las dos calidades:
+   ```bash
+   python3 -I prerender.py PAK /home/claude/stage/assets --calidad alta  --solo NUEVA
+   python3 -I prerender.py PAK /home/claude/stage/assets --calidad ultra --solo NUEVA --texdir /home/claude/stage/tex2x
+   ```
+4. **Comprobar** direcciones y punto de los pies: `check_atlas.py <dir> rn 2 salida.png` y mirarlo
+   con Read (0 = mira hacia abajo, 8 = de espaldas, 4 = izquierda, 12 = derecha).
+5. Copiar `stage/assets/{alta,ultra}` a `assets/sacred/` y actualizar `docs/INVENTARIO.md`.
 
-## Lotes
+## Formato de salida (igual que el D2)
 
-- Procesar por entidad; saltar los PNG que ya existen en la salida (se puede retomar).
-- Lotes cortos que terminen en primer plano (los procesos en segundo plano se cortan al
-  acabar la respuesta). Usar timeout largo.
+`assets/sacred/<calidad>/<chars|monsters>/<id>/sprite.json` + hojas WebP:
+`{ id, name, scale, anims: { modo: { fps, event, dirs: 16, n, sheets, frames[dir][i] = [hoja, x, y, w, h, ox, oy] } } }`
+con `ox/oy` = esquina superior izquierda respecto a los pies, en píxeles del atlas.
+*Alta* = escala 1, *Ultra* = escala 2.
 
-## Empaquetado
+## Avisos
 
-- `pack.py` → atlas WebP (máx. 4096×4096, calidad 88) + un JSON por entidad:
-  `{ id, name, scale, anims: { modo: { fps, dirs, n, sheets, frames } } }`.
-- *Alta* = original (x1) y *Ultra* = escalado (x2); los dos atlas conviven y la opción gráfica
-  elige cuál cargar.
+- El render es OpenGL sin pantalla (Mesa llvmpipe): reutilizar el FBO (liberarlo no libera sus
+  renderbuffers y se agota la memoria).
+- Las animaciones van en el sitio (`Bip01` sin desplazamiento XY).
+- La orientación se calcula sola (cuadrúpedos: pelvis→cabeza; bípedos: talón→punta del pie).

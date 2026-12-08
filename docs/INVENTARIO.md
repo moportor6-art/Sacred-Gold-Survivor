@@ -90,3 +90,4 @@ orden del archivo; se empareja por número de polígonos.
 | 0.01 | Muestras de texturas (GUI, Gladiador, Mago) para validar el formato | fuera del repo |
 | 0.02 | Gladiador, lobo y murciélago renderizados en pose de reposo | `docs/img/0.02-modelos.png` |
 | 0.03 | Gladiador y lobo con 5 animaciones (quieto, correr, atacar, golpe, morir) | `docs/img/0.03-*.png` |
+| 0.04 | Gladiador (4 aspectos) y 5 monstruos pre-renderizados en 16 direcciones, *Alta* y *Ultra*; 15 texturas escaladas con IA | `assets/sacred/` |

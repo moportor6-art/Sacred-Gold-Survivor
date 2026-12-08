@@ -1,0 +1,51 @@
+{
+  "_doc": "Entidades a pre-renderizar. anims: modo -> [archivo GRN, nº de frames]. Modos como el D2: nu quieto, rn correr/andar, a1 ataque, gh golpe recibido, dt muerte. aspects: nombre -> piezas de equipo [[GRN, {textura_original: textura_nueva}]]. tex: cambios de textura del cuerpo. drop: piezas del cuerpo que no se dibujan.",
+  "gladiador": {
+    "name": "Gladiador", "kind": "chars", "body": "GLADIATOR.GRN", "drop": [0], "tex": {},
+    "aspects": {
+      "piel": [],
+      "cuero": [["GLADIATOR_LEATHER_01.GRN", {"WARRIOR_ARMOUR_KROTENHAUT.TGA": "WARRIOR_LEATHER_1.TGA"}]],
+      "metal": [["GLADIATOR_METAL_01.GRN", {"WARRIOR_ARMOUR_KROTENHAUT.TGA": "WARRIOR_METAL_1.TGA"}],
+                ["GLADIATOR_HELMET_METAL.GRN", {}]],
+      "set": [["GLAD_SA5_BODY.GRN", {"ARMOGLAD_ADON01.TGA": "GLAD_SA05_A.TGA"}],
+              ["GLAD_SA5_HELM.GRN", {"ARMOGLAD_ADON01.TGA": "GLAD_SA05_A.TGA"}],
+              ["GLAD_SA5_SHOULDER.GRN", {"ARMOGLAD_ADON01.TGA": "GLAD_SA05_A.TGA"}],
+              ["GLAD_SA5_BELT.GRN", {"ARMOGLAD_ADON01.TGA": "GLAD_SA05_A.TGA"}],
+              ["GLAD_SA5_ARM.GRN", {"ARMOGLAD_ADON01.TGA": "GLAD_SA05_A.TGA"}],
+              ["GLAD_SA5_SHOES.GRN", {"ARMOGLAD_ADON01.TGA": "GLAD_SA05_A.TGA"}]]
+    },
+    "anims": {"nu": ["GLAD_IDLE_BH.GRN", 8], "rn": ["GLAD_RUN_1H.GRN", 10],
+              "a1": ["GLAD_ATTACK_STAB_A.GRN", 12], "gh": ["GLAD_HIT_A.GRN", 6],
+              "dt": ["GLAD_DYING_A.GRN", 14]}
+  },
+  "lobo": {
+    "name": "Lobo", "kind": "monsters", "body": "WOLF.GRN", "drop": [], "tex": {},
+    "anims": {"nu": ["WOLF_IDLE_BH.GRN", 8], "rn": ["WOLF_RUN_BH.GRN", 8],
+              "a1": ["WOLF_ATTACK_BH_A.GRN", 10], "gh": ["WOLF_HIT_A.GRN", 6],
+              "dt": ["WOLF_DYING_A.GRN", 12]}
+  },
+  "orco": {
+    "name": "Orco guerrero", "kind": "monsters", "body": "ORC_WARRIOR.GRN", "drop": [], "tex": {},
+    "anims": {"nu": ["ORCW_IDLE_BH.GRN", 8], "rn": ["ORCW_RUN_BH.GRN", 10],
+              "a1": ["ORCW_ATTACK_BH_A.GRN", 10], "gh": ["ORCW_HIT_A.GRN", 6],
+              "dt": ["ORCW_DYING_A.GRN", 12]}
+  },
+  "esqueleto": {
+    "name": "Esqueleto guerrero", "kind": "monsters", "body": "SKEL_WARRIOR.GRN", "drop": [], "tex": {},
+    "anims": {"nu": ["SKLW_IDLE_BH.GRN", 8], "rn": ["SKLW_RUN_BH.GRN", 10],
+              "a1": ["SKLW_ATTACK_BH_A.GRN", 10], "gh": ["SKLW_HIT_A.GRN", 6],
+              "dt": ["SKLW_DYING_A.GRN", 12]}
+  },
+  "zombi": {
+    "name": "Zombi", "kind": "monsters", "body": "ZOMBIE.GRN", "drop": [], "tex": {"ZOMBIE_BODY.TGA": "ZOMBIE.TGA"},
+    "anims": {"nu": ["ZOMB_IDLE_BH.GRN", 8], "rn": ["ZOMB_WALK_BH.GRN", 10],
+              "a1": ["ZOMB_ATTACK_BH_A.GRN", 10], "gh": ["ZOMB_HIT_A.GRN", 6],
+              "dt": ["ZOMB_DYING_A.GRN", 12]}
+  },
+  "ogro": {
+    "name": "Ogro", "kind": "monsters", "body": "OGRE_CLOTH.GRN", "drop": [], "tex": {"OGRE_BODY_CLOTH.TGA": "OGRE_CLOTH.TGA"},
+    "anims": {"nu": ["OGRE_IDLE_BH.GRN", 8], "rn": ["OGRE_RUN_BH.GRN", 10],
+              "a1": ["OGRE_ATTACK_BH_A.GRN", 10], "gh": ["OGRE_HIT_A.GRN", 6],
+              "dt": ["OGRE_DYING_A.GRN", 12]}
+  }
+}

@@ -113,11 +113,15 @@ Los personajes de Sacred son modelos 3D (Granny 1.2b), no sprites: se pre-render
 - ✅ Lobo con las mismas 5 animaciones (`docs/img/0.03-lobo.png`)
 - ✅ Vista previa de cualquier modelo + animaciones en PNG y GIF (`tools/sacred/preview.py`)
 
-### 0.04 · Pre-render y texturas con IA (prueba) ❌
-- ❌ Texturas del Gladiador y ~5 monstruos escaladas con IA
-- ❌ Render en 16 direcciones a resolución alta con antialiasing, cámara isométrica de Sacred
-- ❌ Atlas WebP + JSON para *Alta* y *Ultra*; pipeline repetible
-- ❌ "Aspectos" de armadura por clase (piel, cuero, metal, set); capas por pieza más adelante
+### 0.04 · Pre-render y texturas con IA (prueba) ✅
+- ✅ Texturas escaladas con IA (Real-ESRGAN, mismo método que el D2, con borde envolvente para que no haya costuras): `tools/sacred/upscale_tex.py`
+- ✅ Render por OpenGL sin pantalla (~20 veces más rápido que el rasterizador): `tools/sacred/render_gl.py`
+- ✅ Pre-render en 16 direcciones (0 = Sur, sentido horario, como el D2) con cámara isométrica a 35°: `tools/sacred/prerender.py` + `entities.json`
+- ✅ Atlas WebP + `sprite.json` en el **mismo formato que el D2** para *Alta* (texturas originales, escala 1) y *Ultra* (texturas IA, escala 2): `assets/sacred/`
+- ✅ Gladiador con 4 aspectos de armadura (piel, cuero, metal, set) y 5 monstruos (lobo, orco, esqueleto, zombi, ogro), cada uno con quieto, correr, atacar, golpe y muerte
+- ✅ Piezas de equipo como modelos aparte, posadas sobre el esqueleto del cuerpo (base para equipo visible por capas más adelante)
+- ❌ El torso del Gladiador sin armadura sigue con manchas grises (la textura del juego no encaja con esa malla); con cualquier armadura no se ve
+- ❌ Armas en la mano (son modelos aparte; van con el equipo en la 0.14)
 
 ## Fase 1 · Núcleo survivor
 
