@@ -5,7 +5,7 @@ de **Vampire Survivors**. Android (APK) y Windows (EXE).
 
 **Filosofía:** poco y sólido antes que mucho a medias. Cada versión deja el juego jugable.
 **Orden:** primero sacar los recursos (lo más riesgoso) → núcleo survivor → presentación →
-campaña de Ancaria → Underworld → 1.0 → modo historia clásico → crossover con D2 Resurrected Survivor.
+arenas de Ancaria → Underworld → 1.0 → modo historia clásico → crossover con D2 Resurrected Survivor.
 
 **Base técnica:** la misma que el D2 (HTML5 Canvas + JavaScript sin dependencias, Electron
 para Windows, Capacitor para Android y el actualizador rápido sin reinstalar la APK). Usar la
@@ -136,19 +136,22 @@ Ramas propuestas (se confirman con las combat arts reales de los archivos en la 
 - ❌ Música por región
 - ❌ Ciclo de día y noche que afecta a los enemigos
 
-## Fase 3 · Campaña de Ancaria
+## Fase 3 · Arenas de Ancaria
 
-### 0.6 – 0.7 · Campaña principal ❌
-- ❌ Regiones de Ancaria adaptadas como arenas conectadas
-- ❌ Quests y diálogos originales, con el humor del juego
+La historia completa se juega en el modo clásico (después de la 1.0). Aquí el survivor se
+centra en arenas y jefes.
 
-### 0.8 · Final ❌
-- ❌ El demonio de Sakkara y su cinemática
+### 0.6 – 0.7 · Regiones ❌
+- ❌ Regiones de Ancaria como arenas, cada una con sus enemigos, ambiente y música
+- ❌ Jefes de región
+
+### 0.8 · Jefe final ❌
+- ❌ El demonio de Sakkara como arena final, con su cinemática
 
 ## Fase 4 · Underworld
 
-### 0.85 – 0.9 · Campaña de Underworld ❌
-- ❌ Regiones, quests y jefes de Underworld (los héroes ya están desde la 0.2)
+### 0.85 – 0.9 · Arenas de Underworld ❌
+- ❌ Regiones y jefes de Underworld como arenas (los héroes ya están desde la 0.2)
 
 ## Fase 5 · Cierre
 
@@ -165,6 +168,12 @@ Un modo aparte que se juega como el Sacred original, no como survivor:
 - ❌ Combate clásico (sin oleadas), con NPCs, misiones secundarias, mercaderes y herrero
 - ❌ Campaña completa de Sacred y luego de Underworld, con sus cinemáticas
 - ❌ Comparte héroes, clases, objetos y partidas guardadas con el modo survivor
+- ❌ **Flecha guía**: lo que más confundía de estos juegos era no saber a dónde ir.
+  - Una flecha junto al héroe apunta al siguiente objetivo de la historia, **en orden**, con la distancia
+  - Sigue el camino real (puentes, puertas, cuevas), no la línea recta que choca con una montaña
+  - Al cumplir un paso, cambia sola al siguiente; el objetivo también se marca en el minimapa
+  - Se puede fijar en una misión secundaria y volver a la principal cuando quieras
+  - Se puede apagar en Opciones para explorar libre
 
 ### Crossover ❌
 - ❌ Modo crossover con D2 Resurrected Survivor (cuando los dos estén en 1.0)
