@@ -4,7 +4,7 @@ Fangame **sin ánimo de lucro** que fusiona **Sacred Gold** (Sacred + Underworld
 de **Vampire Survivors**. Android (APK) y Windows (EXE).
 
 **Filosofía:** poco y sólido antes que mucho a medias. Cada versión deja el juego jugable.
-**Orden:** primero sacar los recursos (lo más riesgoso) → núcleo survivor → presentación →
+**Orden:** recursos mínimos (lo más riesgoso) → núcleo survivor → héroes y clases → mundo survivor → presentación →
 arenas de Ancaria → Underworld → 1.0 → modo historia clásico → crossover con D2 Resurrected Survivor.
 
 **Base técnica:** la misma que el D2 (HTML5 Canvas + JavaScript sin dependencias, Electron
@@ -76,115 +76,186 @@ Ramas propuestas (se confirman con las combat arts reales de los archivos en la 
 
 ---
 
-## Fase 0 · Sacar los recursos (lo más riesgoso, va primero)
+## Cómo se trabaja cada versión
+
+- **Versiones pequeñas:** cada una se puede probar sola. Si algo falla, se ve en esa versión y
+  no cinco después.
+- **Recursos por tandas:** solo se extrae y escala lo que necesita la versión siguiente. El
+  pipeline se prueba con poco material antes de pasarle todo el juego.
+- **Procesos largos en lotes cortos:** el escalado con IA va por CPU, así que se hace por tandas
+  que se pueden retomar donde se quedaron.
+- **Tamaño del repo:** sprites en atlas WebP; las cinemáticas, comprimidas o como descarga
+  aparte en el release (GitHub no acepta archivos de más de 100 MB).
+- Antes de cada fase, respaldo (etiqueta en git); al terminar cada versión, pruebas y subida a `main`.
+
+---
+
+## Fase 0 · Recursos mínimos (lo más riesgoso, va primero)
 
 ### 0.01 · Inventario ❌
-- ❌ Analizar los `.pak` y las carpetas del juego (mundo, scripts, cinemáticas, música)
-- ❌ Ver si vienen comprimidos o cifrados y qué se puede extraer
+- ❌ Analizar todos los `.pak` y carpetas: formato, compresión y qué contiene cada uno
 - ❌ Lista de combat arts y habilidades reales por héroe → confirmar las ramas de clase
+- ❌ Plan de extracción: qué tanda va en cada versión
 
-### 0.02 · Extractor de sprites ❌
-- ❌ Héroes, monstruos, NPCs y efectos, por dirección y animación
+### 0.02 · Extractor (prueba) ❌
+- ❌ Lector de `.pak` propio y decodificador de sprites
+- ❌ Solo el Gladiador y ~5 monstruos, todas sus direcciones y animaciones
 - ❌ Revisar si el equipo se ve en el héroe o si es un solo sprite
 
-### 0.03 · Upscaling ❌
-- ❌ Escalado con IA frame a frame, cuidando contorno y transparencia
-- ❌ Sin parpadeo entre frames; pipeline automático y repetible
-- ❌ Atlas listos para *Alta* y *Ultra*
-
-### 0.04 · Audio y video ❌
-- ❌ Cinemáticas a `.webm`/`.mp4`
-- ❌ Música y voces a `.ogg`
-
-### 0.05 · Textos ❌
-- ❌ Diálogos, quests y textos a JSON (en español si el juego lo trae)
+### 0.03 · Upscaling (prueba) ❌
+- ❌ Escalado con IA de esa tanda, cuidando contorno, transparencia y sin parpadeo
+- ❌ Atlas WebP + JSON para *Alta* (original) y *Ultra* (escalado)
+- ❌ Pipeline repetible y que se puede retomar
 
 ## Fase 1 · Núcleo survivor
 
-### 0.1 · Motor ❌
-- ❌ Un héroe (Gladiador), oleadas, XP y subida de nivel
-- ❌ Combat arts con recarga por tiempo y subida con runas
-- ❌ Controles táctiles y de PC; APK y EXE automáticos
+### 0.1 · Motor jugable ❌
+- ❌ Base Canvas del D2 adaptada: Gladiador, oleadas, XP y subida de nivel
+- ❌ Controles táctiles y de PC; APK y EXE automáticos con GitHub Actions
+- ❌ Actualizador rápido desde el primer día
 
-### 0.15 · Combos y movimiento ❌
-- ❌ Sistema de combos (hasta 4 combat arts en un ataque)
-- ❌ Combat arts de salto y teletransporte con los 5 filtros de seguridad
+### 0.11 · Combat arts ❌
+- ❌ Recarga por tiempo (sin maná) y subida con runas
+- ❌ Hasta 5 combat arts equipadas
 
-### 0.2 · Los 8 héroes y las clases ❌
-- ❌ Los 8 héroes con sus habilidades y combat arts originales
-- ❌ Cambios de clase en los niveles 20, 40 y 60+ (32 clases)
-- ❌ Equipar lo mejor y auto-asignar puntos según la clase
+### 0.12 · Combos ❌
+- ❌ Crear combos de hasta 4 combat arts en un solo ataque
 
-### 0.25 · Monturas y herrero ❌
+### 0.13 · Movimiento seguro ❌
+- ❌ Saltos y teletransportes con los 5 filtros de seguridad
+- ❌ Pruebas en bordes, paredes y agua
+
+### 0.14 · Atributos y equipo ❌
+- ❌ Atributos, vida, regeneración y pociones al estilo Sacred
+- ❌ Inventario, objetos con rareza y botín solo usable por la clase
+
+## Fase 2 · Héroes y clases
+
+### 0.2 · Tanda 1 de héroes ❌
+- ❌ Extraer y escalar Serafín, Mago de batalla y Elfa del bosque
+- ❌ Los 4 primeros (con el Gladiador) jugables con sus 2 ramas (cambio de clase al nivel 20)
+
+### 0.21 · Tanda 2 de héroes ❌
+- ❌ Extraer y escalar Elfo oscuro, Vampiresa, Enano y Demonesa
+- ❌ Los 8 jugables con sus 2 ramas
+
+### 0.22 · Especializaciones ❌
+- ❌ Segundo cambio de clase al nivel 40 (16 especializaciones)
+
+### 0.23 · Despertar ❌
+- ❌ Combo exclusivo de cada clase al nivel 60+
+
+### 0.24 · Automatismos ❌
+- ❌ Equipar lo mejor y auto-asignar puntos según la clase (código reutilizado del D2)
+
+## Fase 3 · Mundo survivor
+
+### 0.3 · Enemigos ❌
+- ❌ Extraer y escalar los monstruos por tandas de región
+- ❌ Comportamientos y oleadas por tipo de enemigo
+
+### 0.31 · Monturas ❌
 - ❌ Monturas con su velocidad y ataque propios
-- ❌ Herrero con engarces y objetos de set
 
-### 0.3 · Enemigos y crossover técnico ❌
-- ❌ Enemigos originales por región y jefes
-- ❌ Botín solo usable por la clase
-- ❌ Formato de datos compartido con el D2
+### 0.32 · Herrero y sets ❌
+- ❌ Engarces, objetos de set y runas como botín
 
-## Fase 2 · Presentación
+### 0.33 · Datos compartidos ❌
+- ❌ Formato común de héroes, objetos y partidas con el D2 (prepara el crossover)
 
-### 0.4 · Menús ❌
-- ❌ Menú principal, selector de héroe, guardar y salir
-- ❌ Opciones gráficas (FPS, resolución, Alta/Ultra)
-- ❌ Dificultades Bronce, Plata, Oro, Platino y Niobio
+## Fase 4 · Presentación
 
-### 0.5 · Ambiente ❌
-- ❌ Cinemáticas de intro y final
-- ❌ Música por región
-- ❌ Ciclo de día y noche que afecta a los enemigos
+### 0.4 · Menú principal ❌
+- ❌ Menú, selector de héroe, guardar y salir
 
-## Fase 3 · Arenas de Ancaria
+### 0.41 · Opciones ❌
+- ❌ FPS, resolución, *Alta*/*Ultra*, sonido y controles
+
+### 0.42 · Dificultades ❌
+- ❌ Bronce, Plata, Oro, Platino y Niobio
+
+### 0.43 · Música y sonido ❌
+- ❌ Extraer música, efectos y voces a `.ogg`; música por región
+
+### 0.44 · Cinemáticas ❌
+- ❌ Extraer y comprimir intro y final; reproducirlas en el juego
+
+### 0.45 · Día y noche ❌
+- ❌ Ciclo de día y noche que cambia a los enemigos
+
+## Fase 5 · Arenas de Ancaria
 
 La historia completa se juega en el modo clásico (después de la 1.0). Aquí el survivor se
 centra en arenas y jefes.
 
-### 0.6 – 0.7 · Regiones ❌
-- ❌ Regiones de Ancaria como arenas, cada una con sus enemigos, ambiente y música
-- ❌ Jefes de región
+### 0.5 · Primeras regiones ❌
+- ❌ Primeras regiones de Ancaria como arenas, con su ambiente y su jefe
 
-### 0.8 · Jefe final ❌
+### 0.51 · Regiones intermedias ❌
+
+### 0.52 · Últimas regiones ❌
+
+### 0.6 · Jefe final ❌
 - ❌ El demonio de Sakkara como arena final, con su cinemática
 
-## Fase 4 · Underworld
+## Fase 6 · Underworld
 
-### 0.85 – 0.9 · Arenas de Underworld ❌
-- ❌ Regiones y jefes de Underworld como arenas (los héroes ya están desde la 0.2)
+### 0.7 · Arenas de Underworld (parte 1) ❌
+- ❌ Regiones y jefes de Underworld como arenas
 
-## Fase 5 · Cierre
+### 0.71 · Arenas de Underworld (parte 2) y jefe final ❌
 
-### 0.95 · Pulido ❌
-- ❌ Balance, rendimiento y pruebas en Android y Windows
+## Fase 7 · Cierre
 
-### 1.0 · Versión final ❌
+### 0.8 · Balance ❌
+- ❌ Daño, recargas, curva de nivel y botín de las 32 clases
 
-## Después de la 1.0 estable
+### 0.9 · Rendimiento y pruebas ❌
+- ❌ FPS con muchas entidades, pruebas en Android y Windows, partidas largas
 
-### 1.x · Modo historia clásico ❌
-Un modo aparte que se juega como el Sacred original, no como survivor:
-- ❌ Ancaria como mundo abierto continuo, explorable, con sus pueblos y mazmorras
-- ❌ Combate clásico (sin oleadas), con NPCs, misiones secundarias, mercaderes y herrero
-- ❌ Campaña completa de Sacred y luego de Underworld, con sus cinemáticas
-- ❌ Comparte héroes, clases, objetos y partidas guardadas con el modo survivor
-- ❌ **Flecha guía**: lo que más confundía de estos juegos era no saber a dónde ir.
-  - Una flecha junto al héroe apunta al siguiente objetivo de la historia, **en orden**, con la distancia
-  - Sigue el camino real (puentes, puertas, cuevas), no la línea recta que choca con una montaña
-  - Al cumplir un paso, cambia sola al siguiente; el objetivo también se marca en el minimapa
-  - Se puede fijar en una misión secundaria y volver a la principal cuando quieras
-  - Se puede apagar en Opciones para explorar libre
-- ❌ **Pueblo seguro como base**: los dos modos quedan unidos dentro del mundo, sin saltar al menú.
-  - Un pueblo seguro (sin enemigos) donde aparece el héroe; ahí están el mercader, el herrero y el cofre
-  - Un **NPC del modo survivor** en el pueblo: al hablarle se elige arena y dificultad y se entra
-    directo; al terminar (o morir) se vuelve al pueblo con lo ganado
-  - Al acabar la campaña, el héroe sigue en el pueblo: el juego no termina, sigue con el survivor,
-    las dificultades altas y las misiones secundarias
-  - Las arenas del survivor se desbloquean al llegar a su región en la historia
-- ❌ Más adelante, ese mismo NPC (u otro a su lado) abre el **portal del crossover** con el D2
+### 1.0 · Versión estable ❌
 
-### Crossover ❌
-- ❌ Modo crossover con D2 Resurrected Survivor (cuando los dos estén en 1.0)
+---
+
+## Después de la 1.0 · Modo historia clásico
+
+Un modo aparte que se juega como el Sacred original, no como survivor. Comparte héroes, clases,
+objetos y partidas con el modo survivor.
+
+### 1.1 · Mundo y pueblo ❌
+- ❌ Extraer los tiles del mundo y renderizar Ancaria como mundo abierto continuo
+- ❌ **Pueblo seguro como base**, sin enemigos: mercader, herrero y cofre
+- ❌ **NPC del modo survivor** en el pueblo: se elige arena y dificultad y se entra directo; al
+  terminar (o morir) se vuelve al pueblo con lo ganado
+
+### 1.2 · Exploración y combate clásico ❌
+- ❌ Combate sin oleadas, NPCs, mercaderes y mazmorras
+
+### 1.3 · Textos y quests ❌
+- ❌ Extraer diálogos y quests a JSON, con la secuencia de pasos de cada misión y dónde ocurre
+
+### 1.4 · Flecha guía ❌
+Lo que más confundía de estos juegos era no saber a dónde ir.
+- ❌ Una flecha junto al héroe apunta al siguiente objetivo de la historia, **en orden**, con la distancia
+- ❌ Sigue el camino real (puentes, puertas, cuevas), no la línea recta que choca con una montaña
+- ❌ Al cumplir un paso, cambia sola al siguiente; el objetivo también se marca en el minimapa
+- ❌ Se puede fijar en una misión secundaria y volver a la principal cuando quieras
+- ❌ Se puede apagar en Opciones para explorar libre
+
+### 1.5 · Campaña de Sacred ❌
+- ❌ Historia principal y misiones secundarias, con sus cinemáticas
+- ❌ Las arenas del survivor se desbloquean al llegar a su región
+
+### 1.6 · Campaña de Underworld ❌
+
+### 1.7 · Después del final ❌
+- ❌ Al acabar la campaña el héroe sigue en el pueblo: survivor, dificultades altas y secundarias
+
+## Crossover
+
+### 2.0 · Portal al D2 ❌
+- ❌ Un NPC en el pueblo abre el portal del crossover con D2 Resurrected Survivor
+  (cuando los dos estén en 1.0)
 
 ---
 
