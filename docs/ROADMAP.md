@@ -92,8 +92,10 @@ Ramas propuestas (se confirman con las combat arts reales de los archivos en la 
 
 ## Fase 0 · Recursos mínimos (lo más riesgoso, va primero)
 
-### 0.01 · Inventario ❌
-- ❌ Analizar todos los `.pak` y carpetas: formato, compresión y qué contiene cada uno
+### 0.01 · Inventario (en curso)
+- ✅ Analizar todos los `.pak` y carpetas: formato, compresión y qué contiene cada uno (`docs/INVENTARIO.md`)
+- ✅ Lector de `.pak` y decodificador de texturas
+- ❌ Decidir cómo convertir los personajes 3D (ver INVENTARIO: no son sprites)
 - ❌ Lista de combat arts y habilidades reales por héroe → confirmar las ramas de clase
 - ❌ Plan de extracción: qué tanda va en cada versión
 
