@@ -1,0 +1,48 @@
+{
+    "name": "sacred-gold-survivor",
+    "productName": "Sacred Gold Survivor",
+    "version": "0.10.0",
+    "description": "Fangame sin ánimo de lucro: Sacred Gold + Vampire Survivors. Android y Windows.",
+    "main": "electron/main.js",
+    "private": true,
+    "license": "MIT",
+    "author": "moportor6-art",
+    "scripts": {
+        "start": "node server.js",
+        "build:web": "node tools/build-web.js",
+        "electron": "npm run build:web && electron .",
+        "dist:win": "npm run build:web && electron-builder --win portable zip --x64",
+        "android:sync": "npm run build:web && npx cap sync android",
+        "test": "node --test test/*.test.js",
+        "manifest": "node tools/make-manifest.js"
+    },
+    "devDependencies": {
+        "@capacitor/android": "^7.0.0",
+        "@capacitor/cli": "^7.0.0",
+        "@capacitor/core": "^7.0.0",
+        "electron": "^33.0.0",
+        "electron-builder": "^25.1.8",
+        "@capacitor/filesystem": "^7.0.0",
+        "@capacitor/browser": "^7.0.0",
+        "@capgo/capacitor-updater": "^7.53.0"
+    },
+    "build": {
+        "appId": "com.moportor6.sacredsurvivor",
+        "productName": "Sacred Gold Survivor",
+        "artifactName": "Sacred-Gold-Survivor-${version}-${os}.${ext}",
+        "files": [
+            "electron/**",
+            "www/**",
+            "resources/icon.ico",
+            "package.json"
+        ],
+        "directories": {
+            "output": "dist"
+        },
+        "win": {
+            "icon": "resources/icon.ico"
+        }
+    },
+    "nativeVersion": 1,
+    "versionLabel": "0.1"
+}

@@ -125,10 +125,14 @@ Los personajes de Sacred son modelos 3D (Granny 1.2b), no sprites: se pre-render
 
 ## Fase 1 · Núcleo survivor
 
-### 0.1 · Motor jugable ❌
-- ❌ Base Canvas del D2 adaptada: Gladiador, oleadas, XP y subida de nivel
-- ❌ Controles táctiles y de PC; APK y EXE automáticos con GitHub Actions
-- ❌ Actualizador rápido desde el primer día
+### 0.1 · Motor jugable ✅
+- ✅ Motor survivor propio sobre la base técnica del D2 (Canvas, entrada, actualizador, Electron, Capacitor)
+- ✅ Gladiador (4 armaduras) con golpe automático en arco; 5 monstruos con persecución, ataque, tambaleo y muerte con cadáver
+- ✅ Oleadas por minuto (lobos → zombis → esqueletos → orcos, ogros como élite), XP, niveles y récord
+- ✅ Suelo de hierba con losetas originales de Sacred; menú con la pantalla de carga original y la fuente del juego
+- ✅ Opciones: calidad Alta/Ultra, armadura, FPS
+- ✅ Controles táctiles (joystick flotante), teclado y mando; APK y EXE automáticos con GitHub Actions
+- ✅ Actualizador rápido desde el primer día
 
 ### 0.11 · Combat arts ❌
 - ❌ Recarga por tiempo (sin maná) y subida con runas

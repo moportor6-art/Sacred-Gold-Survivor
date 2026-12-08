@@ -1,8 +1,10 @@
 node_modules/
-www/
-dist/
-android/
+/www/
+/dist/
+/android/
 stage/
 stage*/
 *.pak
 *.pth
+*.log
+__pycache__/

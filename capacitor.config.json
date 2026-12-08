@@ -1,0 +1,17 @@
+{
+    "appId": "com.moportor6.sacredsurvivor",
+    "appName": "Sacred Survivor",
+    "webDir": "www",
+    "android": {
+        "backgroundColor": "#000000"
+    },
+    "plugins": {
+        "CapacitorUpdater": {
+            "autoUpdate": false,
+            "statsUrl": "",
+            "appReadyTimeout": 15000,
+            "autoDeletePrevious": true,
+            "resetWhenUpdate": true
+        }
+    }
+}

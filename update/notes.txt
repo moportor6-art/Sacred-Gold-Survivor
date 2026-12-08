@@ -1,0 +1,5 @@
+Primera versión jugable: el Gladiador contra oleadas de lobos, zombis, esqueletos, orcos y ogros.
+Personajes y monstruos sacados de los modelos 3D de Sacred Gold, en 16 direcciones.
+Calidad Alta (texturas originales) o Ultra (texturas mejoradas con IA) en Opciones.
+Cuatro armaduras para el Gladiador: piel, cuero, metal y set.
+Experiencia, niveles, controles táctiles, teclado y mando.

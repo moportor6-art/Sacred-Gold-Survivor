@@ -1,0 +1,98 @@
+<!doctype html>
+<html lang="es">
+    <head>
+        <meta charset="UTF-8" />
+        <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover, user-scalable=no" />
+        <meta name="color-scheme" content="dark" />
+        <meta name="theme-color" content="#000000" />
+        <title>Sacred Gold Survivor</title>
+        <link rel="icon" type="image/png" href="./resources/icon-192.png" />
+        <link rel="manifest" href="./manifest.json" />
+        <link rel="stylesheet" href="./styles.css" />
+    </head>
+    <body>
+        <div id="gameContainer">
+            <canvas id="gameCanvas" tabindex="0" aria-label="Juego"></canvas>
+
+            <button id="btnPause" class="hud-btn" aria-label="Pausa" hidden>II</button>
+            <div id="joystickBase" class="joystick" aria-hidden="true">
+                <div id="joystickKnob" class="joystick-knob"></div>
+            </div>
+
+            <!-- Carga -->
+            <div id="loading" class="screen menu-bg">
+                <div class="panel">
+                    <h1 class="title">Sacred Gold<span>Survivor</span></h1>
+                    <div class="bar"><div id="loadingFill"></div></div>
+                    <p id="loadingText">Cargando…</p>
+                </div>
+            </div>
+
+            <!-- Menú principal -->
+            <div id="title" class="screen menu-bg" hidden>
+                <div class="panel">
+                    <h1 class="title">Sacred Gold<span>Survivor</span></h1>
+                    <button id="btnPlay" class="btn primary">Jugar</button>
+                    <button id="btnOptions" class="btn">Opciones</button>
+                    <button id="btnUpdate" class="btn ghost">Buscar actualizaciones</button>
+                    <p id="best" class="small"></p>
+                    <p class="small dim">Fangame sin ánimo de lucro · <span id="versionLabel"></span></p>
+                </div>
+            </div>
+
+            <!-- Opciones -->
+            <div id="options" class="screen dark" hidden>
+                <div class="panel">
+                    <h2>Opciones</h2>
+                    <div class="row">
+                        <span>Calidad gráfica</span>
+                        <div class="seg" id="optQuality">
+                            <button data-v="alta">Alta</button>
+                            <button data-v="ultra">Ultra</button>
+                        </div>
+                    </div>
+                    <p class="small dim">Alta: texturas originales de Sacred. Ultra: texturas mejoradas con IA y el doble de resolución.</p>
+                    <div class="row">
+                        <span>Armadura del Gladiador</span>
+                        <div class="seg" id="optAspect">
+                            <button data-v="piel">Piel</button>
+                            <button data-v="cuero">Cuero</button>
+                            <button data-v="metal">Metal</button>
+                            <button data-v="set">Set</button>
+                        </div>
+                    </div>
+                    <div class="row">
+                        <span>Mostrar FPS</span>
+                        <div class="seg" id="optFps">
+                            <button data-v="no">No</button>
+                            <button data-v="si">Sí</button>
+                        </div>
+                    </div>
+                    <button id="btnOptionsBack" class="btn primary">Volver</button>
+                </div>
+            </div>
+
+            <!-- Pausa -->
+            <div id="pause" class="screen dark" hidden>
+                <div class="panel">
+                    <h2>Pausa</h2>
+                    <button id="btnResume" class="btn primary">Continuar</button>
+                    <button id="btnPauseOptions" class="btn">Opciones</button>
+                    <button id="btnQuit" class="btn ghost">Salir al menú</button>
+                </div>
+            </div>
+
+            <!-- Fin de partida -->
+            <div id="gameover" class="screen dark" hidden>
+                <div class="panel">
+                    <h2 class="red">Has caído</h2>
+                    <p id="goStats"></p>
+                    <p id="goBest" class="small dim"></p>
+                    <button id="btnRetry" class="btn primary">Reintentar</button>
+                    <button id="btnMenu" class="btn ghost">Menú principal</button>
+                </div>
+            </div>
+        </div>
+        <script type="module" src="./src/main.js"></script>
+    </body>
+</html>
