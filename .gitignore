@@ -1,0 +1,8 @@
+node_modules/
+www/
+dist/
+android/
+stage/
+stage*/
+*.pak
+*.pth
