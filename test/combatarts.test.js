@@ -1,7 +1,14 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
-import { COMBAT_ARTS, MAX_LEVEL, MAX_SLOTS, caStats, levelUpChoices, runeTarget } from '../src/combatarts.js';
+import {
+    COMBAT_ARTS,
+    MAX_LEVEL,
+    MAX_SLOTS,
+    caStats,
+    levelUpChoices,
+    runeTarget
+} from '../src/combatarts.js';
 
 const seq = (vals) => {
     let i = 0;
@@ -10,7 +17,9 @@ const seq = (vals) => {
 
 test('las 11 combat arts del Gladiador tienen icono, animación y datos válidos', () => {
     assert.equal(Object.keys(COMBAT_ARTS).length, 11);
-    const sprite = JSON.parse(fs.readFileSync('assets/sacred/alta/chars/gladiador-cuero/sprite.json', 'utf8'));
+    const sprite = JSON.parse(
+        fs.readFileSync('assets/sacred/alta/chars/gladiador-cuero/sprite.json', 'utf8')
+    );
     for (const [id, d] of Object.entries(COMBAT_ARTS)) {
         assert.ok(fs.existsSync(`assets/sacred/icons/${id}.webp`), id);
         assert.ok(sprite.anims[d.anim], `${id}: falta la animación ${d.anim}`);
@@ -44,8 +53,25 @@ test('al subir de nivel hay 3 opciones y nunca se pasa de 5 equipadas', () => {
 
 test('una runa enseña o sube, y no hace nada si todo está al máximo', () => {
     assert.ok(COMBAT_ARTS[runeTarget({})]);
-    assert.equal(runeTarget({ ataque: 3 }, () => 0.9), 'ataque');
+    assert.equal(
+        runeTarget({ ataque: 3 }, () => 0.9),
+        'ataque'
+    );
     const maxed = {};
     for (const id of Object.keys(COMBAT_ARTS).slice(0, MAX_SLOTS)) maxed[id] = MAX_LEVEL;
     assert.equal(runeTarget(maxed), null);
+});
+
+import { COMBO_MAX, autoCombo, comboStats, comboable } from '../src/combatarts.js';
+
+test('combos: 2 a 4 partes, sin buffs, con regeneración y bonificación', () => {
+    const learned = { ataque: 1, golpe_duro: 2, patada: 1, valor: 1, puno: 1, hojas: 1 };
+    const auto = autoCombo(learned);
+    assert.ok(auto.length <= COMBO_MAX && auto.length >= 2);
+    assert.ok(auto.every(comboable));
+    assert.ok(!auto.includes('valor'));
+    const s = comboStats(auto, learned);
+    assert.ok(s.valid && s.cd > 0 && s.bonus > 1);
+    assert.equal(comboStats(['ataque'], learned).valid, false);
+    assert.equal(comboStats(['ataque', 'salto'], learned).valid, false); // salto no aprendida
 });

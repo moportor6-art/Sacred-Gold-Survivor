@@ -23,7 +23,7 @@ Lector: `tools/sacred/pak.py`.
 | `PAK/tiles.pak` | ISO v3 | 6,5 MB | 90 132 | Definición de tiles isométricos (apuntan a texturas `ISO*`) | ❌ Para el modo clásico (1.1) |
 | `PAK/mixed.pak` | MIX | 14 MB | 32 096 | Mezclas de tiles del suelo (`MIX*`) | ❌ Para el modo clásico (1.1) |
 | `PAK/Creature.pak`, `Weapon.pak`, `Items*.pak` | CIF/WPN/ITM | — | — | Tablas de datos (criaturas, armas, objetos), no son archivos | ❌ Por investigar |
-| `PAK/sndProfiles.pak` | SPF | 1,5 MB | — | Perfiles de sonido | ❌ |
+| `PAK/sndProfiles.pak` | SPF | 1,5 MB | — | Perfiles de sonido: nombre + ranuras de 8 índices `u16` a `sound.pak` (criaturas: 0 ataque, 1 dolor, 2 muerte) | ✅ Tanda 0.12 (`audio.py`) |
 | `World/*.PAK`, `sectors.*` | OBJ/TRG | — | — | Objetos del mundo, triggers y sectores | ❌ Para el modo clásico |
 | `bin/*.bin` | — | 120 MB | — | Balance, sets, mercenarios, scripts de NPC por héroe | ❌ |
 | `scripts/us/global.res` | — | 2,7 MB | — | Todos los textos del juego (inglés) | ❌ Para la 0.05/1.3 |

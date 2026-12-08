@@ -175,7 +175,14 @@ export class XpOrb {
         const big = this.value >= 5;
         const r = big ? 6 : 4;
         const bob = Math.sin(this.t * 4) * 2;
-        const g = ctx.createRadialGradient(this.x, this.y - 6 + bob, 0, this.x, this.y - 6 + bob, r * 2.4);
+        const g = ctx.createRadialGradient(
+            this.x,
+            this.y - 6 + bob,
+            0,
+            this.x,
+            this.y - 6 + bob,
+            r * 2.4
+        );
         g.addColorStop(0, big ? 'rgba(255,240,170,1)' : 'rgba(190,240,255,1)');
         g.addColorStop(0.4, big ? 'rgba(240,170,40,0.9)' : 'rgba(70,160,255,0.85)');
         g.addColorStop(1, 'rgba(0,0,0,0)');

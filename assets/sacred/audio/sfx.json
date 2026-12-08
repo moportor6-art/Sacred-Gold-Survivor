@@ -1,0 +1,93 @@
+{
+ "golpe_aire": [
+  "golpe_aire_0.ogg",
+  "golpe_aire_1.ogg",
+  "golpe_aire_2.ogg",
+  "golpe_aire_3.ogg"
+ ],
+ "golpe_puno": [
+  "golpe_puno_0.ogg",
+  "golpe_puno_1.ogg",
+  "golpe_puno_2.ogg",
+  "golpe_puno_3.ogg"
+ ],
+ "golpe_arma": [
+  "golpe_arma_0.ogg",
+  "golpe_arma_1.ogg",
+  "golpe_arma_2.ogg",
+  "golpe_arma_3.ogg"
+ ],
+ "golpe_fuerte": [
+  "golpe_fuerte_0.ogg",
+  "golpe_fuerte_1.ogg",
+  "golpe_fuerte_2.ogg"
+ ],
+ "heroe_grito": [
+  "heroe_grito_0.ogg",
+  "heroe_grito_1.ogg",
+  "heroe_grito_2.ogg"
+ ],
+ "heroe_dolor": [
+  "heroe_dolor_0.ogg",
+  "heroe_dolor_1.ogg",
+  "heroe_dolor_2.ogg"
+ ],
+ "lobo_ataque": [
+  "lobo_ataque_0.ogg",
+  "lobo_ataque_1.ogg"
+ ],
+ "lobo_dolor": [
+  "lobo_dolor_0.ogg",
+  "lobo_dolor_1.ogg"
+ ],
+ "lobo_muerte": [
+  "lobo_muerte_0.ogg"
+ ],
+ "zombi_ataque": [
+  "zombi_ataque_0.ogg",
+  "zombi_ataque_1.ogg"
+ ],
+ "zombi_dolor": [
+  "zombi_dolor_0.ogg",
+  "zombi_dolor_1.ogg"
+ ],
+ "zombi_muerte": [
+  "zombi_muerte_0.ogg",
+  "zombi_muerte_1.ogg"
+ ],
+ "esqueleto_ataque": [
+  "esqueleto_ataque_0.ogg",
+  "esqueleto_ataque_1.ogg"
+ ],
+ "esqueleto_dolor": [
+  "esqueleto_dolor_0.ogg",
+  "esqueleto_dolor_1.ogg"
+ ],
+ "esqueleto_muerte": [
+  "esqueleto_muerte_0.ogg"
+ ],
+ "orco_ataque": [
+  "orco_ataque_0.ogg",
+  "orco_ataque_1.ogg"
+ ],
+ "orco_dolor": [
+  "orco_dolor_0.ogg",
+  "orco_dolor_1.ogg"
+ ],
+ "orco_muerte": [
+  "orco_muerte_0.ogg",
+  "orco_muerte_1.ogg"
+ ],
+ "ogro_ataque": [
+  "ogro_ataque_0.ogg",
+  "ogro_ataque_1.ogg"
+ ],
+ "ogro_dolor": [
+  "ogro_dolor_0.ogg",
+  "ogro_dolor_1.ogg"
+ ],
+ "ogro_muerte": [
+  "ogro_muerte_0.ogg",
+  "ogro_muerte_1.ogg"
+ ]
+}

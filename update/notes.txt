@@ -1,5 +1,4 @@
-Las 11 combat arts reales del Gladiador, cada una con su animación e icono originales.
-Se lanzan solas cuando terminan de regenerarse; hasta 5 equipadas.
-Runas: caen de los ogros (y a veces de cualquier monstruo) y suben el nivel de las combat arts.
-Al subir de nivel eliges entre 3 mejoras: aprender, subir una combat art o atributos.
-Efectos nuevos: aturdir, miedo, empujones, aura de espinas, aura de valor y arma arrojada.
+Combos: encadena de 2 a 4 combat arts en un solo ataque (Pausa > Combos). El primero se arma solo.
+Sonido original de Sacred: música de menú y combate, golpes, gritos y monstruos.
+Opciones de gráficos: límite de FPS (30, 60, 120, 144 o sin límite), resolución interna, sombras, números de daño y efectos.
+Opciones de sonido: volumen general, de música y de efectos, y silencio.

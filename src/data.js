@@ -20,11 +20,57 @@ export const HERO = {
 
 /** Monstruos (id = carpeta del sprite). radius en píxeles de juego; attackTime = segundos que dura su golpe. */
 export const MONSTERS = {
-    lobo: { name: 'Lobo', hp: 26, damage: 5, speed: 96, radius: 22, xp: 1, range: 34, attackTime: 0.8 },
-    zombi: { name: 'Zombi', hp: 48, damage: 9, speed: 46, radius: 14, xp: 2, range: 30, attackTime: 1.1 },
-    esqueleto: { name: 'Esqueleto guerrero', hp: 40, damage: 10, speed: 70, radius: 14, xp: 2, range: 34, attackTime: 0.9 },
-    orco: { name: 'Orco guerrero', hp: 70, damage: 13, speed: 76, radius: 17, xp: 3, range: 36, attackTime: 0.95 },
-    ogro: { name: 'Ogro', hp: 320, damage: 26, speed: 52, radius: 34, xp: 15, range: 52, attackTime: 1.3, elite: true }
+    lobo: {
+        name: 'Lobo',
+        hp: 26,
+        damage: 5,
+        speed: 96,
+        radius: 22,
+        xp: 1,
+        range: 34,
+        attackTime: 0.8
+    },
+    zombi: {
+        name: 'Zombi',
+        hp: 48,
+        damage: 9,
+        speed: 46,
+        radius: 14,
+        xp: 2,
+        range: 30,
+        attackTime: 1.1
+    },
+    esqueleto: {
+        name: 'Esqueleto guerrero',
+        hp: 40,
+        damage: 10,
+        speed: 70,
+        radius: 14,
+        xp: 2,
+        range: 34,
+        attackTime: 0.9
+    },
+    orco: {
+        name: 'Orco guerrero',
+        hp: 70,
+        damage: 13,
+        speed: 76,
+        radius: 17,
+        xp: 3,
+        range: 36,
+        attackTime: 0.95
+    },
+    ogro: {
+        name: 'Ogro',
+        hp: 320,
+        damage: 26,
+        speed: 52,
+        radius: 34,
+        xp: 15,
+        range: 52,
+        attackTime: 1.3,
+        elite: true
+    }
 };
 
 /**
@@ -35,9 +81,27 @@ export const WAVES = [
     { from: 0, every: 2.4, pack: 2, mix: { lobo: 1 } },
     { from: 60, every: 2.0, pack: 4, mix: { lobo: 2, zombi: 2 } },
     { from: 120, every: 1.8, pack: 5, mix: { lobo: 1, zombi: 2, esqueleto: 2 } },
-    { from: 180, every: 1.6, pack: 6, mix: { zombi: 1, esqueleto: 2, orco: 2 }, elite: { ogro: 45 } },
-    { from: 300, every: 1.3, pack: 7, mix: { lobo: 1, esqueleto: 2, orco: 3 }, elite: { ogro: 30 } },
-    { from: 480, every: 1.1, pack: 8, mix: { lobo: 2, esqueleto: 2, orco: 3, zombi: 1 }, elite: { ogro: 20 } }
+    {
+        from: 180,
+        every: 1.6,
+        pack: 6,
+        mix: { zombi: 1, esqueleto: 2, orco: 2 },
+        elite: { ogro: 45 }
+    },
+    {
+        from: 300,
+        every: 1.3,
+        pack: 7,
+        mix: { lobo: 1, esqueleto: 2, orco: 3 },
+        elite: { ogro: 30 }
+    },
+    {
+        from: 480,
+        every: 1.1,
+        pack: 8,
+        mix: { lobo: 2, esqueleto: 2, orco: 3, zombi: 1 },
+        elite: { ogro: 20 }
+    }
 ];
 
 /** Tramo de oleada vigente en el segundo `t`. */

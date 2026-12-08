@@ -192,7 +192,12 @@ export class Animator {
 
 /** Sombra elíptica bajo los pies (una imagen pre-dibujada: barata por actor). */
 let shadowImg = null;
+let shadowsOn = true;
+export function setShadows(on) {
+    shadowsOn = !!on;
+}
 export function drawShadow(ctx, x, y, r) {
+    if (!shadowsOn) return;
     if (!shadowImg && typeof document !== 'undefined') {
         shadowImg = document.createElement('canvas');
         shadowImg.width = 64;

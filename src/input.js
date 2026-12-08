@@ -180,10 +180,15 @@ export class InputManager {
     }
 
     attachJoystick(joystickEl, knobEl, opts = {}) {
-        this.joystick = new VirtualJoystick(joystickEl, knobEl, (vx, vy) => {
-            this.touchVec.x = vx;
-            this.touchVec.y = vy;
-        }, opts);
+        this.joystick = new VirtualJoystick(
+            joystickEl,
+            knobEl,
+            (vx, vy) => {
+                this.touchVec.x = vx;
+                this.touchVec.y = vy;
+            },
+            opts
+        );
     }
 
     /**
@@ -360,7 +365,8 @@ class VirtualJoystick {
             this._update(x, y);
         };
         const findTouch = (list) => {
-            for (let i = 0; i < list.length; i++) if (list[i].identifier === this.touchId) return list[i];
+            for (let i = 0; i < list.length; i++)
+                if (list[i].identifier === this.touchId) return list[i];
             return null;
         };
         const tStart = (e) => {

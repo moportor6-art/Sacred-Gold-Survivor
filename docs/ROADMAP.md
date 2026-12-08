@@ -142,8 +142,12 @@ Los personajes de Sacred son modelos 3D (Granny 1.2b), no sprites: se pre-render
 - ✅ Efectos: aturdir, miedo, empujones, aura de espinas, aura de valor, arma arrojada
 - ❌ Salto atronador todavía golpea en el sitio: el salto con desplazamiento va en la 0.13
 
-### 0.12 · Combos ❌
-- ❌ Crear combos de hasta 4 combat arts en un solo ataque
+### 0.12 · Combos ✅
+- ✅ Hasta 2 combos de 2 a 4 combat arts encadenadas en un solo ataque (+15 % de daño por parte extra, golpes un 15 % más rápidos)
+- ✅ Regeneración propia del combo (80 % de la suma de sus partes) y casilla dorada en el HUD
+- ✅ El primer combo se arma solo al tener 2 combat arts de golpe; pantalla *Combos* en Pausa para editarlos (o *Automático*)
+- ✅ Adelantado de la 0.41: opciones de gráficos (límite de FPS 30/60/120/144/sin límite, resolución interna, sombras, números de daño, efectos, mostrar FPS) y de sonido (general, música, efectos, silencio)
+- ✅ Adelantado de la 0.43: música y efectos originales en `.ogg` (golpes, gritos del héroe, ataque/dolor/muerte de cada monstruo, música de menú, combate, muerte y jingles)
 
 ### 0.13 · Movimiento seguro ❌
 - ❌ Saltos y teletransportes con los 5 filtros de seguridad
@@ -193,13 +197,15 @@ Los personajes de Sacred son modelos 3D (Granny 1.2b), no sprites: se pre-render
 - ❌ Menú, selector de héroe, guardar y salir
 
 ### 0.41 · Opciones ❌
-- ❌ FPS, resolución, *Alta*/*Ultra*, sonido y controles
+- ✅ FPS (con modo sin límite), resolución interna, *Alta*/*Ultra*, sombras, efectos y sonido (hecho en la 0.12)
+- ❌ Controles: reasignar teclas y mando
 
 ### 0.42 · Dificultades ❌
 - ❌ Bronce, Plata, Oro, Platino y Niobio
 
 ### 0.43 · Música y sonido ❌
-- ❌ Extraer música, efectos y voces a `.ogg`; música por región
+- ✅ Música y efectos de combate a `.ogg` con perfiles de `sndProfiles.pak` (hecho en la 0.12)
+- ❌ Voces de los héroes y NPC, música por región
 
 ### 0.44 · Cinemáticas ❌
 - ❌ Extraer y comprimir intro y final; reproducirlas en el juego

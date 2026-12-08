@@ -3,13 +3,21 @@
  * Bucle de juego del modo survivor: héroe, oleadas, golpe básico, combat arts con regeneración y
  * runas, experiencia y elección al subir de nivel.
  */
-import { MAX_LEVEL, COMBAT_ARTS, caStats, levelUpChoices, runeTarget } from './combatarts.js';
+import {
+    MAX_LEVEL,
+    COMBAT_ARTS,
+    autoCombo,
+    caStats,
+    comboStats,
+    levelUpChoices,
+    runeTarget
+} from './combatarts.js';
 import { CONFIG, xpToNext } from './config.js';
 import { HERO, MONSTERS, monsterScale, pickWeighted, waveAt } from './data.js';
 import { Blade, Burst, Ring, RuneDrop } from './effects.js';
 import { Corpse, FloatText, Monster, Player, XpOrb } from './entities.js';
 import { SpatialHash } from './spatial-hash.js';
-import { loadSprite, quality } from './sprites.js';
+import { loadSprite, quality, setShadows } from './sprites.js';
 
 const TAU = Math.PI * 2;
 const RUNE_CHANCE = 0.012;
@@ -35,7 +43,8 @@ export class Game {
     /**
      * @param {HTMLCanvasElement} canvas
      * @param {import('./input.js').InputManager} input
-     * @param {object} opts { aspect, onGameOver(stats), onLevelUp(choices), haptics, showFps }
+     * @param {object} opts { aspect, onGameOver(stats), onLevelUp(choices), haptics, audio,
+     *     gfx: { renderScale, shadows, damageNumbers, effects }, showFps }
      */
     constructor(canvas, input, opts = {}) {
         this.canvas = canvas;
@@ -46,6 +55,16 @@ export class Game {
         this.player.bonus = { hp: 0, dmg: 1, speed: 1 };
         this.player.applyLevel();
         this.player.arts = { ...HERO.startArts };
+        this.player.combos = [[], []];
+        this.player.comboCd = [0, 0];
+        this.gfx = {
+            renderScale: 1,
+            shadows: true,
+            damageNumbers: true,
+            effects: 'altos',
+            ...(opts.gfx || {})
+        };
+        setShadows(this.gfx.shadows);
         this.monsters = [];
         this.corpses = [];
         this.orbs = [];
@@ -75,7 +94,10 @@ export class Game {
 
     /** Precarga los sprites (pantalla de carga). */
     static preload(aspect, onProgress) {
-        const jobs = [['chars', `${HERO.id}-${aspect}`], ...Object.keys(MONSTERS).map((m) => ['monsters', m])];
+        const jobs = [
+            ['chars', `${HERO.id}-${aspect}`],
+            ...Object.keys(MONSTERS).map((m) => ['monsters', m])
+        ];
         let done = 0;
         return Promise.all(
             jobs.map(([k, id]) =>
@@ -97,7 +119,8 @@ export class Game {
     }
 
     resize() {
-        const dpr = Math.min(window.devicePixelRatio || 1, CONFIG.MAX_DPR);
+        const dpr =
+            Math.min(window.devicePixelRatio || 1, CONFIG.MAX_DPR) * (this.gfx?.renderScale || 1);
         const w = Math.round(this.canvas.clientWidth * dpr);
         const h = Math.round(this.canvas.clientHeight * dpr);
         if (this.canvas.width !== w || this.canvas.height !== h) {
@@ -105,6 +128,15 @@ export class Game {
             this.canvas.height = h;
         }
         this.zoom = h / CONFIG.VIEW_HEIGHT;
+    }
+
+    setGfx(g) {
+        Object.assign(this.gfx, g);
+        setShadows(this.gfx.shadows);
+    }
+
+    sfx(name, opts) {
+        this.opts.audio?.play(name, opts);
     }
 
     get viewW() {
@@ -135,7 +167,11 @@ export class Game {
         this.cam.y = this.player.y;
         if (this.player.dead && this.player.anim.done && !this.over) {
             this.over = true;
-            this.opts.onGameOver?.({ time: this.time, kills: this.kills, level: this.player.level });
+            this.opts.onGameOver?.({
+                time: this.time,
+                kills: this.kills,
+                level: this.player.level
+            });
         }
         if (this.pendingLevels > 0 && !this.player.dead) this._offerLevelUp();
     }
@@ -148,6 +184,7 @@ export class Game {
         p.flash = Math.max(0, p.flash - dt);
         p.attackCd = Math.max(0, p.attackCd - dt);
         for (const id of Object.keys(p.artCd)) p.artCd[id] = Math.max(0, p.artCd[id] - dt);
+        for (let k = 0; k < p.comboCd.length; k++) p.comboCd[k] = Math.max(0, p.comboCd[k] - dt);
         for (const id of Object.keys(p.buffs)) p.buffs[id] = Math.max(0, p.buffs[id] - dt);
         if (p.dead) return;
         p.hp = Math.min(p.maxHp, p.hp + HERO.regen * dt);
@@ -169,6 +206,7 @@ export class Game {
             if (p.anim.done) {
                 if (!c.fired) this._fireArt(c);
                 p.casting = null;
+                if (c.combo) this._nextComboStep(c);
             }
             return;
         }
@@ -193,6 +231,7 @@ export class Game {
             p.anim.playFor('a1', HERO.attackTime / p.speedMul);
             p.attacking = true;
             p.attackHit = false;
+            this.sfx('golpe_aire', { volume: 0.35, maxVoices: 1, minGap: 0.2 });
         } else if (moving) {
             p.anim.face(mv.x, mv.y);
             p.anim.play('rn');
@@ -201,64 +240,129 @@ export class Game {
         }
     }
 
-    /** Lanza la primera combat art lista que tenga objetivo. */
+    /** Objetivo válido para una combat art (o true si es de área/buff y hay a quién afectar). */
+    _artTarget(s) {
+        const p = this.player;
+        if (s.kind === 'target' || s.kind === 'missile')
+            return this.grid.findNearest(p.x, p.y, s.reach + 20);
+        if (s.kind === 'area') return this.grid.findNearest(p.x, p.y, s.radius * 0.8) ? true : null;
+        if (s.kind === 'buff') return this.grid.findNearest(p.x, p.y, 220) ? true : null;
+        return null;
+    }
+
+    _startArt(id, target, combo = null) {
+        const p = this.player;
+        const s = caStats(id, p.arts[id]);
+        if (target && target !== true) p.anim.face(target.x - p.x, target.y - p.y);
+        const t = (combo ? s.time * 0.85 : s.time) / p.speedMul;
+        p.anim.playFor(s.anim, t);
+        p.casting = { id, stats: s, target: target === true ? null : target, fired: false, combo };
+    }
+
+    /** Lanza el primer combo listo y, si no, la primera combat art lista que tenga objetivo. */
     _tryArt() {
         const p = this.player;
+        for (let k = 0; k < p.combos.length; k++) {
+            if (p.comboCd[k] > 0) continue;
+            const cs = comboStats(p.combos[k], p.arts);
+            if (!cs.valid) continue;
+            const target = this._artTarget(caStats(cs.ids[0], p.arts[cs.ids[0]]));
+            if (!target) continue;
+            p.comboCd[k] = cs.cd;
+            this._startArt(cs.ids[0], target, { k, step: 0, ids: cs.ids, bonus: cs.bonus });
+            this.texts.push(new FloatText(p.x, p.y - 104, `¡Combo ${k + 1}!`, '#ffb347', 16));
+            this.sfx('heroe_grito', { volume: 0.6, maxVoices: 1, minGap: 1.2 });
+            return true;
+        }
         for (const id of Object.keys(p.arts)) {
             if ((p.artCd[id] || 0) > 0) continue;
-            const s = caStats(id, p.arts[id]);
-            let target = null;
-            if (s.kind === 'target' || s.kind === 'missile') {
-                target = this.grid.findNearest(p.x, p.y, s.reach + 20);
-                if (!target) continue;
-            } else if (s.kind === 'area') {
-                if (!this.grid.findNearest(p.x, p.y, s.radius * 0.8)) continue;
-            } else if (s.kind === 'buff') {
-                if (!this.grid.findNearest(p.x, p.y, 220)) continue;
-            }
-            if (target) p.anim.face(target.x - p.x, target.y - p.y);
-            p.anim.playFor(s.anim, s.time / p.speedMul);
-            p.casting = { id, stats: s, target, fired: false };
-            p.artCd[id] = s.cd;
+            const target = this._artTarget(caStats(id, p.arts[id]));
+            if (!target) continue;
+            this._startArt(id, target);
+            p.artCd[id] = caStats(id, p.arts[id]).cd;
+            this.sfx('heroe_grito', { volume: 0.5, maxVoices: 1, minGap: 2.5 });
             return true;
         }
         return false;
+    }
+
+    /** Siguiente golpe del combo (si queda a quién golpear). */
+    _nextComboStep(c) {
+        const step = c.combo.step + 1;
+        if (step >= c.combo.ids.length || this.player.dead) return;
+        const id = c.combo.ids[step];
+        const s = caStats(id, this.player.arts[id]);
+        const target = this._artTarget(s) || (s.kind === 'area' ? true : null);
+        if (!target) return;
+        this._startArt(id, target, { ...c.combo, step });
     }
 
     _hit(m, amount, color = '#f4ead2', size = 14) {
         if (m.dead) return;
         const crit = Math.random() < 0.08;
         const dmg = Math.round(amount * (0.85 + Math.random() * 0.3) * (crit ? 2 : 1));
-        this.texts.push(new FloatText(m.x, m.y - m.radius * 3.2, String(dmg), crit ? '#ffd24a' : color, crit ? size + 4 : size));
+        if (this.gfx.damageNumbers) {
+            this.texts.push(
+                new FloatText(
+                    m.x,
+                    m.y - m.radius * 3.2,
+                    String(dmg),
+                    crit ? '#ffd24a' : color,
+                    crit ? size + 4 : size
+                )
+            );
+        }
         if (m.hurt(dmg)) this._kill(m);
+        else this.sfx(m.id + '_dolor', { volume: 0.35, maxVoices: 2, minGap: 0.25 });
     }
 
     _fireArt(c) {
         const p = this.player;
         const s = c.stats;
-        const base = p.damage * p.damageMul * s.dmg;
+        const base = p.damage * p.damageMul * s.dmg * (c.combo ? c.combo.bonus : 1);
+        this.sfx(s.dmg >= 3 ? 'golpe_fuerte' : 'golpe_puno', {
+            volume: 0.7,
+            maxVoices: 2,
+            minGap: 0.08
+        });
         const near = (x, y, r) =>
-            this.grid.queryRect(x, y, r + 40).filter((m) => !m.dead && Math.hypot(m.x - x, m.y - y) - m.radius <= r);
+            this.grid
+                .queryRect(x, y, r + 40)
+                .filter((m) => !m.dead && Math.hypot(m.x - x, m.y - y) - m.radius <= r);
         if (s.kind === 'buff') {
             p.buffs[s.buff] = s.duration;
-            this.fx.push(new Ring(p.x, p.y, 90, s.buff === 'valor' ? '255,210,110' : '200,220,255', 0.6, 5));
+            this.fx.push(
+                new Ring(p.x, p.y, 90, s.buff === 'valor' ? '255,210,110' : '200,220,255', 0.6, 5)
+            );
             this.texts.push(new FloatText(p.x, p.y - 100, COMBAT_ARTS[c.id].name, '#ffe9a8', 15));
             return;
         }
         if (s.kind === 'missile') {
-            const t = c.target && !c.target.dead ? c.target : this.grid.findNearest(p.x, p.y, s.reach);
+            const t =
+                c.target && !c.target.dead ? c.target : this.grid.findNearest(p.x, p.y, s.reach);
             if (!t) return;
             this.blades.push(
                 new Blade(p.x, p.y, t.x - p.x, t.y - p.y, s.speed, s.reach + 60, (m, b) => {
                     this._hit(m, base);
-                    this.fx.push(new Burst(b.x, b.y - 30));
-                    if (s.splash) for (const o of near(b.x, b.y, s.splash)) if (o !== m) this._hit(o, base * 0.5);
+                    if (this.gfx.effects === 'altos') this.fx.push(new Burst(b.x, b.y - 30));
+                    if (s.splash)
+                        for (const o of near(b.x, b.y, s.splash))
+                            if (o !== m) this._hit(o, base * 0.5);
                 })
             );
             return;
         }
         if (s.kind === 'area') {
-            this.fx.push(new Ring(p.x, p.y, s.radius * 2, c.id === 'pavor' ? '200,170,255' : '233,195,106', 0.5, 6));
+            this.fx.push(
+                new Ring(
+                    p.x,
+                    p.y,
+                    s.radius * 2,
+                    c.id === 'pavor' ? '200,170,255' : '233,195,106',
+                    0.5,
+                    6
+                )
+            );
             for (const m of near(p.x, p.y, s.radius)) {
                 this._hit(m, base);
                 if (s.push) m.push(m.x - p.x, m.y - p.y, s.push);
@@ -275,7 +379,8 @@ export class Game {
         if (!t) return;
         const hits = s.hits || 1;
         for (let i = 0; i < hits; i++) this._hit(t, base);
-        this.fx.push(new Burst(t.x, t.y - 30, s.dmg >= 3 ? 40 : 26));
+        if (this.gfx.effects === 'altos')
+            this.fx.push(new Burst(t.x, t.y - 30, s.dmg >= 3 ? 40 : 26));
         if (s.push) t.push(t.x - p.x, t.y - p.y, s.push);
         if (s.stun) t.stun(s.stun);
         if (s.splash) {
@@ -312,17 +417,21 @@ export class Game {
             const dy = m.y - p.y;
             const d = Math.hypot(dx, dy) - m.radius;
             if (d > reach) continue;
-            if (Math.abs(angleDiff(Math.atan2(dy, dx), facing)) > HERO.attackArc / 2 && d > 12) continue;
+            if (Math.abs(angleDiff(Math.atan2(dy, dx), facing)) > HERO.attackArc / 2 && d > 12)
+                continue;
             this._hit(m, p.damage * p.damageMul);
             if (!m.dead) m.push(dx, dy, 10);
+            this.sfx('golpe_arma', { volume: 0.5, maxVoices: 2, minGap: 0.06 });
         }
     }
 
     _kill(m) {
         this.kills++;
+        this.sfx(m.id + '_muerte', { volume: 0.55, maxVoices: 3, minGap: 0.07 });
         this.corpses.push(new Corpse(m));
         this.orbs.push(new XpOrb(m.x, m.y, m.def.xp));
-        if (m.def.elite || Math.random() < RUNE_CHANCE) this.runes.push(new RuneDrop(m.x + 12, m.y + 6));
+        if (m.def.elite || Math.random() < RUNE_CHANCE)
+            this.runes.push(new RuneDrop(m.x + 12, m.y + 6));
     }
 
     _spawn(dt) {
@@ -331,7 +440,8 @@ export class Game {
         if (this.spawnT <= 0 && this.monsters.length < CONFIG.MAX_ENEMIES) {
             this.spawnT = w.every;
             const extra = Math.floor(this.time / 120);
-            for (let i = 0; i < w.pack + extra; i++) this._spawnOne(pickWeighted(w.mix, Math.random()));
+            for (let i = 0; i < w.pack + extra; i++)
+                this._spawnOne(pickWeighted(w.mix, Math.random()));
         }
         for (const [id, every] of Object.entries(w.elite || {})) {
             this.eliteT[id] = (this.eliteT[id] ?? every * 0.5) - dt;
@@ -394,7 +504,16 @@ export class Game {
                     if (dist <= m.def.range + p.radius + 12 && !p.dead) {
                         if (p.hurt(Math.round(m.damage))) {
                             this.opts.haptics?.hurt();
-                            this.texts.push(new FloatText(p.x, p.y - 70, '-' + Math.round(m.damage), '#ff6b5b', 14));
+                            this.sfx('heroe_dolor', { volume: 0.6, maxVoices: 1, minGap: 0.7 });
+                            this.texts.push(
+                                new FloatText(
+                                    p.x,
+                                    p.y - 70,
+                                    '-' + Math.round(m.damage),
+                                    '#ff6b5b',
+                                    14
+                                )
+                            );
                         }
                     }
                 }
@@ -408,6 +527,7 @@ export class Game {
                     m.state = 'attack';
                     m.hitDone = false;
                     m.anim.playFor('a1', m.def.attackTime);
+                    this.sfx(m.id + '_ataque', { volume: 0.4, maxVoices: 2, minGap: 0.35 });
                 } else if (!p.dead) {
                     m.x += (dx / dist) * m.speed * dt;
                     m.y += (dy / dist) * m.speed * dt;
@@ -448,7 +568,8 @@ export class Game {
 
     _updateBlades(dt) {
         const find = (x, y) => {
-            for (const m of this.grid.queryRect(x, y, 40)) if (!m.dead && Math.hypot(m.x - x, m.y - y) < m.radius + 10) return m;
+            for (const m of this.grid.queryRect(x, y, 40))
+                if (!m.dead && Math.hypot(m.x - x, m.y - y) < m.radius + 10) return m;
             return null;
         };
         for (const b of this.blades) b.update(dt, find);
@@ -492,7 +613,12 @@ export class Game {
             return;
         }
         p.arts[id] = Math.min(MAX_LEVEL, (p.arts[id] || 0) + 1);
-        const txt = p.arts[id] === 1 ? `Runa: aprendes ${COMBAT_ARTS[id].name}` : `Runa: ${COMBAT_ARTS[id].name} nivel ${p.arts[id]}`;
+        this.opts.audio?.jingle('runa');
+        this._maybeAutoCombo();
+        const txt =
+            p.arts[id] === 1
+                ? `Runa: aprendes ${COMBAT_ARTS[id].name}`
+                : `Runa: ${COMBAT_ARTS[id].name} nivel ${p.arts[id]}`;
         this.texts.push(new FloatText(p.x, p.y - 110, txt, '#8affc0', 16));
         this.fx.push(new Ring(p.x, p.y, 80, '138,255,192', 0.6, 4));
     }
@@ -508,6 +634,7 @@ export class Game {
             p.hp = Math.min(p.maxHp, p.hp + (p.maxHp - before) + p.maxHp * 0.25);
             this.texts.push(new FloatText(p.x, p.y - 95, `¡Nivel ${p.level}!`, '#ffd24a', 20));
             this.opts.haptics?.levelUp();
+            this.opts.audio?.jingle('nivel');
             this.pendingLevels++;
         }
     }
@@ -521,11 +648,25 @@ export class Game {
         this.opts.onLevelUp(levelUpChoices(this.player.arts), this.player);
     }
 
+    /** Al tener 2 combat arts de golpe, el primer combo se arma solo (se puede editar en Pausa). */
+    _maybeAutoCombo() {
+        const p = this.player;
+        if (p.combos[0].length) return;
+        const auto = autoCombo(p.arts);
+        if (auto.length >= 2) {
+            p.combos[0] = auto;
+            this.texts.push(
+                new FloatText(p.x, p.y - 125, '¡Combo listo! (edítalo en Pausa)', '#ffb347', 15)
+            );
+        }
+    }
+
     /** Aplica la opción elegida al subir de nivel. */
     choose(choice) {
         const p = this.player;
         if (choice.type === 'learn' || choice.type === 'rune') {
             p.arts[choice.id] = choice.level;
+            this._maybeAutoCombo();
         } else if (choice.id === 'vida') {
             p.bonus.hp += 20;
             p.applyLevel();
@@ -560,7 +701,12 @@ export class Game {
             ctx.fillStyle = this.ground;
             const x0 = (this.cam.x - this.viewW / 2) / this.groundScale;
             const y0 = (this.cam.y - this.viewH / 2) / this.groundScale;
-            ctx.fillRect(x0 - 4, y0 - 4, this.viewW / this.groundScale + 8, this.viewH / this.groundScale + 8);
+            ctx.fillRect(
+                x0 - 4,
+                y0 - 4,
+                this.viewW / this.groundScale + 8,
+                this.viewH / this.groundScale + 8
+            );
         }
         ctx.setTransform(z, 0, 0, z, ox, oy);
         ctx.imageSmoothingEnabled = true;
@@ -643,7 +789,8 @@ export class Game {
         const ids = Object.keys(p.arts);
         const size = 46 * s;
         const gap = 8 * s;
-        const total = ids.length * size + (ids.length - 1) * gap;
+        const nc = p.combos.filter((c) => comboStats(c, p.arts).valid).length;
+        const total = (ids.length + nc) * size + (ids.length + nc - 1) * gap + nc * 6 * s;
         let x = W / 2 - total / 2;
         const y = by - size - 12 * s;
         for (const id of ids) {
@@ -655,7 +802,13 @@ export class Game {
                 ctx.fillStyle = 'rgba(0,0,0,0.6)';
                 ctx.beginPath();
                 ctx.moveTo(x + size / 2, y + size / 2);
-                ctx.arc(x + size / 2, y + size / 2, size / 2, -Math.PI / 2, -Math.PI / 2 + TAU * (cd / full));
+                ctx.arc(
+                    x + size / 2,
+                    y + size / 2,
+                    size / 2,
+                    -Math.PI / 2,
+                    -Math.PI / 2 + TAU * (cd / full)
+                );
                 ctx.closePath();
                 ctx.fill();
             }
@@ -667,6 +820,43 @@ export class Game {
             ctx.fillStyle = '#ffe9a8';
             ctx.fillText(String(p.arts[id]), x + size - 2, y + size - 3);
             x += size + gap;
+        }
+
+        // combos (marco dorado, icono de su primera parte y nº de golpes)
+        for (let k = 0; k < p.combos.length; k++) {
+            const cs = comboStats(p.combos[k], p.arts);
+            if (!cs.valid) continue;
+            const cx = x + 6 * s;
+            ctx.fillStyle = 'rgba(0,0,0,0.55)';
+            ctx.fillRect(cx - 3, y - 3, size + 6, size + 6);
+            const img = caIcon(cs.ids[0]);
+            if (img?.complete && img.naturalWidth) ctx.drawImage(img, cx, y, size, size);
+            const cd = p.comboCd[k];
+            if (cd > 0) {
+                ctx.fillStyle = 'rgba(0,0,0,0.6)';
+                ctx.beginPath();
+                ctx.moveTo(cx + size / 2, y + size / 2);
+                ctx.arc(
+                    cx + size / 2,
+                    y + size / 2,
+                    size / 2,
+                    -Math.PI / 2,
+                    -Math.PI / 2 + TAU * (cd / cs.cd)
+                );
+                ctx.closePath();
+                ctx.fill();
+            }
+            ctx.strokeStyle = '#ffb347';
+            ctx.lineWidth = 2.5 * s;
+            ctx.strokeRect(cx - 3, y - 3, size + 6, size + 6);
+            ctx.font = `bold ${Math.round(12 * s)}px Georgia, serif`;
+            ctx.textAlign = 'left';
+            ctx.lineWidth = 3;
+            ctx.strokeStyle = '#000';
+            ctx.strokeText(`C${k + 1}×${cs.ids.length}`, cx + 2, y + 12 * s);
+            ctx.fillStyle = '#ffb347';
+            ctx.fillText(`C${k + 1}×${cs.ids.length}`, cx + 2, y + 12 * s);
+            x += size + gap + 6 * s;
         }
 
         if (this.opts.showFps) {

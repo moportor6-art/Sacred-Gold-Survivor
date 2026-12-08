@@ -25,57 +25,139 @@ export const COMBAT_ARTS = {
     ataque: {
         name: 'Ataque',
         desc: 'Una serie rápida de rodillazos, codazos y puñetazos contra un enemigo.',
-        anim: 'atq', time: 0.75, cd: 3.5, kind: 'target', reach: 70, dmg: 0.75, hits: 3, hitAt: 0.35
+        anim: 'atq',
+        time: 0.75,
+        cd: 3.5,
+        kind: 'target',
+        reach: 70,
+        dmg: 0.75,
+        hits: 3,
+        hitAt: 0.35
     },
     golpe_multiple: {
         name: 'Golpe múltiple',
         desc: 'Golpea a la vez a todos los enemigos que tiene alrededor.',
-        anim: 'mhit', time: 0.9, cd: 6, kind: 'area', radius: 95, dmg: 1.3, push: 18, hitAt: 0.45
+        anim: 'mhit',
+        time: 0.9,
+        cd: 6,
+        kind: 'area',
+        radius: 95,
+        dmg: 1.3,
+        push: 18,
+        hitAt: 0.45
     },
     golpe_duro: {
         name: 'Golpe duro',
         desc: 'Un golpe muy fuerte y concentrado que manda a más de uno al otro barrio.',
-        anim: 'hhit', time: 0.8, cd: 6.5, kind: 'target', reach: 72, dmg: 4, push: 60, hitAt: 0.55
+        anim: 'hhit',
+        time: 0.8,
+        cd: 6.5,
+        kind: 'target',
+        reach: 72,
+        dmg: 4,
+        push: 60,
+        hitAt: 0.55
     },
     patada: {
         name: 'Patada de combate',
         desc: 'Patea al enemigo con tanta fuerza que sale despedido hacia atrás y se tambalea.',
-        anim: 'kick', time: 0.6, cd: 4.5, kind: 'target', reach: 64, dmg: 1.6, push: 130, stun: 0.6, hitAt: 0.45
+        anim: 'kick',
+        time: 0.6,
+        cd: 4.5,
+        kind: 'target',
+        reach: 64,
+        dmg: 1.6,
+        push: 130,
+        stun: 0.6,
+        hitAt: 0.45
     },
     salto: {
         name: 'Salto atronador',
         desc: 'Salta y al caer hace temblar el suelo: los enemigos de alrededor sufren daño y quedan aturdidos.',
-        anim: 'jump', time: 1.0, cd: 10, kind: 'area', radius: 120, dmg: 1.8, stun: 1.2, hitAt: 0.62
+        anim: 'jump',
+        time: 1.0,
+        cd: 10,
+        kind: 'area',
+        radius: 120,
+        dmg: 1.8,
+        stun: 1.2,
+        hitAt: 0.62
     },
     hojas: {
         name: 'Hojas arrojadizas',
         desc: 'Lanza su arma contra un enemigo lejano y le causa mucho daño al impactar.',
-        anim: 'wurf', time: 0.55, cd: 3.2, kind: 'missile', reach: 380, dmg: 2.4, speed: 520, splash: 40, hitAt: 0.5
+        anim: 'wurf',
+        time: 0.55,
+        cd: 3.2,
+        kind: 'missile',
+        reach: 380,
+        dmg: 2.4,
+        speed: 520,
+        splash: 40,
+        hitAt: 0.5
     },
     quebrantahuesos: {
         name: 'Quebrantahuesos',
         desc: 'Levanta a un enemigo sobre su cabeza y lo estrella contra el suelo: queda aturdido un momento.',
-        anim: 'bbr', time: 1.3, cd: 9, kind: 'target', reach: 66, dmg: 3.4, stun: 2, splash: 55, hitAt: 0.7
+        anim: 'bbr',
+        time: 1.3,
+        cd: 9,
+        kind: 'target',
+        reach: 66,
+        dmg: 3.4,
+        stun: 2,
+        splash: 55,
+        hitAt: 0.7
     },
     puno: {
         name: 'Puño de los dioses',
         desc: 'Un puñetazo descomunal que daña gravemente al objetivo y a los que están a su lado.',
-        anim: 'fist', time: 0.75, cd: 8, kind: 'target', reach: 70, dmg: 3, splash: 75, push: 40, hitAt: 0.55
+        anim: 'fist',
+        time: 0.75,
+        cd: 8,
+        kind: 'target',
+        reach: 70,
+        dmg: 3,
+        splash: 75,
+        push: 40,
+        hitAt: 0.55
     },
     pavor: {
         name: 'Pavor',
         desc: 'Impone tanto respeto que los enemigos cercanos retroceden y huyen unos segundos.',
-        anim: 'awe', time: 0.9, cd: 14, kind: 'area', radius: 150, dmg: 0.4, push: 90, fear: 3, hitAt: 0.5
+        anim: 'awe',
+        time: 0.9,
+        cd: 14,
+        kind: 'area',
+        radius: 150,
+        dmg: 0.4,
+        push: 90,
+        fear: 3,
+        hitAt: 0.5
     },
     valor: {
         name: 'Valor heroico',
         desc: 'Un aura brillante de ansia de combate que aumenta su ataque y su defensa.',
-        anim: 'cast', time: 0.9, cd: 24, kind: 'buff', buff: 'valor', duration: 10, hitAt: 0.5
+        anim: 'cast',
+        time: 0.9,
+        cd: 24,
+        kind: 'buff',
+        buff: 'valor',
+        duration: 10,
+        hitAt: 0.5
     },
     dagas: {
         name: 'Mirada de dagas',
         desc: 'Un aura de espinas: quien se acerca demasiado recibe heridas y sale empujado.',
-        anim: 'cast', time: 0.9, cd: 22, kind: 'buff', buff: 'dagas', duration: 12, radius: 70, dmg: 0.45, hitAt: 0.5
+        anim: 'cast',
+        time: 0.9,
+        cd: 22,
+        kind: 'buff',
+        buff: 'dagas',
+        duration: 12,
+        radius: 70,
+        dmg: 0.45,
+        hitAt: 0.5
     }
 };
 
@@ -120,9 +202,19 @@ export function levelUpChoices(learned, rnd = Math.random) {
     }
     const out = pool.slice(0, 3);
     const stats = [
-        { type: 'stat', id: 'vida', name: 'Vitalidad', desc: '+20 de vida máxima y curación completa.' },
+        {
+            type: 'stat',
+            id: 'vida',
+            name: 'Vitalidad',
+            desc: '+20 de vida máxima y curación completa.'
+        },
         { type: 'stat', id: 'fuerza', name: 'Fuerza', desc: '+10 % de daño.' },
-        { type: 'stat', id: 'destreza', name: 'Destreza', desc: '+8 % de velocidad de ataque y de movimiento.' }
+        {
+            type: 'stat',
+            id: 'destreza',
+            name: 'Destreza',
+            desc: '+8 % de velocidad de ataque y de movimiento.'
+        }
     ];
     while (out.length < 3) out.push(stats[out.length % stats.length]);
     return out;
@@ -133,7 +225,39 @@ export function runeTarget(learned, rnd = Math.random) {
     const up = Object.keys(learned).filter((id) => learned[id] < MAX_LEVEL);
     const fresh = Object.keys(COMBAT_ARTS).filter((id) => !learned[id]);
     const canLearn = Object.keys(learned).length < MAX_SLOTS && fresh.length > 0;
-    if (canLearn && (up.length === 0 || rnd() < 0.35)) return fresh[Math.floor(rnd() * fresh.length)];
+    if (canLearn && (up.length === 0 || rnd() < 0.35))
+        return fresh[Math.floor(rnd() * fresh.length)];
     if (up.length) return up[Math.floor(rnd() * up.length)];
     return null;
+}
+
+// ---------------------------------------------------------------- combos (0.12)
+// Como en Sacred: se encadenan de 2 a 4 combat arts en un solo ataque. El combo tiene su propia
+// regeneración (la suma de las de sus partes, algo rebajada) y cada parte pega más fuerte.
+
+export const MAX_COMBOS = 2;
+export const COMBO_MAX = 4;
+
+/** ¿Puede ir esta combat art en un combo? (los buffs no) */
+export function comboable(id) {
+    return !!COMBAT_ARTS[id] && COMBAT_ARTS[id].kind !== 'buff';
+}
+
+/** Regeneración y bonificación de un combo con las combat arts aprendidas `learned`. */
+export function comboStats(list, learned) {
+    const ids = list.filter((id) => learned[id] && comboable(id));
+    const cd = ids.reduce((s, id) => s + caStats(id, learned[id]).cd, 0) * 0.8;
+    return { ids, cd, bonus: 1 + 0.15 * Math.max(0, ids.length - 1), valid: ids.length >= 2 };
+}
+
+/** Combo automático: las combat arts de golpe más fuertes que se tengan (hasta 4). */
+export function autoCombo(learned) {
+    return Object.keys(learned)
+        .filter(comboable)
+        .sort(
+            (a, b) =>
+                caStats(b, learned[b]).dmg * (COMBAT_ARTS[b].hits || 1) -
+                caStats(a, learned[a]).dmg * (COMBAT_ARTS[a].hits || 1)
+        )
+        .slice(0, COMBO_MAX);
 }

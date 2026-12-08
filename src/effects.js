@@ -21,7 +21,15 @@ export class Ring {
         ctx.strokeStyle = `rgb(${this.color})`;
         ctx.lineWidth = this.width * (1 - k * 0.6);
         ctx.beginPath();
-        ctx.ellipse(this.x, this.y, this.radius * (0.3 + 0.7 * k), this.radius * 0.5 * (0.3 + 0.7 * k), 0, 0, Math.PI * 2);
+        ctx.ellipse(
+            this.x,
+            this.y,
+            this.radius * (0.3 + 0.7 * k),
+            this.radius * 0.5 * (0.3 + 0.7 * k),
+            0,
+            0,
+            Math.PI * 2
+        );
         ctx.stroke();
         ctx.restore();
     }
@@ -55,7 +63,14 @@ export class Burst {
 export class Blade {
     constructor(x, y, dx, dy, speed, range, onHit) {
         const d = Math.hypot(dx, dy) || 1;
-        Object.assign(this, { x, y, vx: (dx / d) * speed, vy: (dy / d) * speed, left: range, onHit });
+        Object.assign(this, {
+            x,
+            y,
+            vx: (dx / d) * speed,
+            vy: (dy / d) * speed,
+            left: range,
+            onHit
+        });
         this.spin = 0;
         this.stuck = 0;
         this.remove = false;

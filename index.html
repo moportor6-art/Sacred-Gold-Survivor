@@ -2,7 +2,10 @@
 <html lang="es">
     <head>
         <meta charset="UTF-8" />
-        <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover, user-scalable=no" />
+        <meta
+            name="viewport"
+            content="width=device-width, initial-scale=1.0, viewport-fit=cover, user-scalable=no"
+        />
         <meta name="color-scheme" content="dark" />
         <meta name="theme-color" content="#000000" />
         <title>Sacred Gold Survivor</title>
@@ -36,39 +39,126 @@
                     <button id="btnOptions" class="btn">Opciones</button>
                     <button id="btnUpdate" class="btn ghost">Buscar actualizaciones</button>
                     <p id="best" class="small"></p>
-                    <p class="small dim">Fangame sin ánimo de lucro · <span id="versionLabel"></span></p>
+                    <p class="small dim">
+                        Fangame sin ánimo de lucro · <span id="versionLabel"></span>
+                    </p>
                 </div>
             </div>
 
             <!-- Opciones -->
             <div id="options" class="screen dark" hidden>
-                <div class="panel">
+                <div class="panel wide">
                     <h2>Opciones</h2>
-                    <div class="row">
-                        <span>Calidad gráfica</span>
-                        <div class="seg" id="optQuality">
-                            <button data-v="alta">Alta</button>
-                            <button data-v="ultra">Ultra</button>
-                        </div>
+                    <div class="tabs" id="optTabs">
+                        <button data-tab="gfx" class="on">Gráficos</button>
+                        <button data-tab="snd">Sonido</button>
+                        <button data-tab="hero">Personaje</button>
                     </div>
-                    <p class="small dim">Alta: texturas originales de Sacred. Ultra: texturas mejoradas con IA y el doble de resolución.</p>
-                    <div class="row">
-                        <span>Armadura del Gladiador</span>
-                        <div class="seg" id="optAspect">
-                            <button data-v="piel">Piel</button>
-                            <button data-v="cuero">Cuero</button>
-                            <button data-v="metal">Metal</button>
-                            <button data-v="set">Set</button>
+                    <div class="tab" data-tab="gfx">
+                        <div class="row">
+                            <span>Calidad</span>
+                            <div class="seg" data-opt="quality">
+                                <button data-v="alta">Alta</button
+                                ><button data-v="ultra">Ultra</button>
+                            </div>
                         </div>
+                        <div class="row">
+                            <span>Límite de FPS</span>
+                            <div class="seg" data-opt="fpsCap" data-num>
+                                <button data-v="30">30</button><button data-v="60">60</button
+                                ><button data-v="120">120</button><button data-v="144">144</button
+                                ><button data-v="0">Sin límite</button>
+                            </div>
+                        </div>
+                        <div class="row">
+                            <span>Resolución interna</span>
+                            <div class="seg" data-opt="renderScale" data-num>
+                                <button data-v="0.5">50 %</button><button data-v="0.75">75 %</button
+                                ><button data-v="1">100 %</button>
+                            </div>
+                        </div>
+                        <div class="row">
+                            <span>Sombras</span>
+                            <div class="seg" data-opt="shadows" data-bool>
+                                <button data-v="false">No</button><button data-v="true">Sí</button>
+                            </div>
+                        </div>
+                        <div class="row">
+                            <span>Números de daño</span>
+                            <div class="seg" data-opt="damageNumbers" data-bool>
+                                <button data-v="false">No</button><button data-v="true">Sí</button>
+                            </div>
+                        </div>
+                        <div class="row">
+                            <span>Efectos</span>
+                            <div class="seg" data-opt="effects">
+                                <button data-v="bajos">Bajos</button
+                                ><button data-v="altos">Altos</button>
+                            </div>
+                        </div>
+                        <div class="row">
+                            <span>Mostrar FPS</span>
+                            <div class="seg" data-opt="showFps" data-bool>
+                                <button data-v="false">No</button><button data-v="true">Sí</button>
+                            </div>
+                        </div>
+                        <p class="small dim">
+                            Alta: texturas originales. Ultra: texturas mejoradas con IA y doble
+                            resolución. "Sin límite" dibuja tan rápido como pueda el dispositivo.
+                        </p>
                     </div>
-                    <div class="row">
-                        <span>Mostrar FPS</span>
-                        <div class="seg" id="optFps">
-                            <button data-v="no">No</button>
-                            <button data-v="si">Sí</button>
+                    <div class="tab" data-tab="snd" hidden>
+                        <div class="row">
+                            <span>Volumen general</span
+                            ><input type="range" min="0" max="100" data-opt="master" />
+                        </div>
+                        <div class="row">
+                            <span>Música</span
+                            ><input type="range" min="0" max="100" data-opt="music" />
+                        </div>
+                        <div class="row">
+                            <span>Efectos</span
+                            ><input type="range" min="0" max="100" data-opt="sfx" />
+                        </div>
+                        <div class="row">
+                            <span>Silenciar todo</span>
+                            <div class="seg" data-opt="mute" data-bool>
+                                <button data-v="false">No</button><button data-v="true">Sí</button>
+                            </div>
+                        </div>
+                        <p class="small dim">Música y efectos originales de Sacred Gold.</p>
+                    </div>
+                    <div class="tab" data-tab="hero" hidden>
+                        <div class="row">
+                            <span>Armadura del Gladiador</span>
+                            <div class="seg" data-opt="aspect">
+                                <button data-v="piel">Piel</button
+                                ><button data-v="cuero">Cuero</button
+                                ><button data-v="metal">Metal</button
+                                ><button data-v="set">Set</button>
+                            </div>
                         </div>
                     </div>
                     <button id="btnOptionsBack" class="btn primary">Volver</button>
+                </div>
+            </div>
+
+            <!-- Combos -->
+            <div id="combos" class="screen dark" hidden>
+                <div class="panel wide">
+                    <h2>Combos</h2>
+                    <p class="small dim">
+                        Encadena de 2 a 4 combat arts en un solo ataque. Cada golpe del combo pega
+                        un 15 % más por parte extra. Toca un icono de abajo para añadirlo al combo
+                        marcado; toca uno del combo para quitarlo.
+                    </p>
+                    <div id="comboRows"></div>
+                    <div id="comboPalette" class="palette"></div>
+                    <div class="btn-row">
+                        <button id="btnComboAuto" class="btn">Automático</button>
+                        <button id="btnComboClear" class="btn ghost">Vaciar</button>
+                        <button id="btnComboBack" class="btn primary">Volver</button>
+                    </div>
                 </div>
             </div>
 
@@ -86,6 +176,7 @@
                 <div class="panel">
                     <h2>Pausa</h2>
                     <button id="btnResume" class="btn primary">Continuar</button>
+                    <button id="btnCombos" class="btn">Combos</button>
                     <button id="btnPauseOptions" class="btn">Opciones</button>
                     <button id="btnQuit" class="btn ghost">Salir al menú</button>
                 </div>

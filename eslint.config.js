@@ -15,6 +15,10 @@ module.exports = [
             globals: {
                 // Browser globals used by the game runtime.
                 window: 'readonly',
+                Audio: 'readonly',
+                MessageChannel: 'readonly',
+                TextDecoder: 'readonly',
+                crypto: 'readonly',
                 document: 'readonly',
                 navigator: 'readonly',
                 location: 'readonly',

@@ -67,16 +67,28 @@ export class Updater {
         if (this.busy) return null;
         const plat = this.platform;
         try {
-            this.local = await (await fetch('./update/manifest.json', { cache: 'no-store' })).json();
+            this.local = await (
+                await fetch('./update/manifest.json', { cache: 'no-store' })
+            ).json();
             this.remoteBuf = await fetchBuf(`${RAW}/main/update/manifest.json?t=${Date.now()}`);
             this.remote = JSON.parse(new TextDecoder().decode(this.remoteBuf));
         } catch (e) {
-            if (!silent) this._show({ title: 'Sin conexión', body: ['No se pudo consultar GitHub.'], buttons: [['Cerrar']] });
+            if (!silent)
+                this._show({
+                    title: 'Sin conexión',
+                    body: ['No se pudo consultar GitHub.'],
+                    buttons: [['Cerrar']]
+                });
             return null;
         }
         const newer = cmpVer(this.remote.version, this.local.version) > 0;
         if (!newer) {
-            if (!silent) this._show({ title: 'Todo al día', body: [`Tienes la versión ${this.local.version}.`], buttons: [['Cerrar']] });
+            if (!silent)
+                this._show({
+                    title: 'Todo al día',
+                    body: [`Tienes la versión ${this.local.version}.`],
+                    buttons: [['Cerrar']]
+                });
             return null;
         }
         if (silent && localStorage.getItem(ASKED_KEY) === this.remote.version) return null;
@@ -90,20 +102,33 @@ export class Updater {
         ];
         if (plat === 'web') {
             body.push('En el navegador basta con recargar la página.');
-            this._show({ title: 'Nueva versión', body, buttons: [['Recargar', () => location.reload(true)], ['Más tarde', () => this._skip()]] });
+            this._show({
+                title: 'Nueva versión',
+                body,
+                buttons: [
+                    ['Recargar', () => location.reload(true)],
+                    ['Más tarde', () => this._skip()]
+                ]
+            });
         } else if (needsNative) {
             body.push('Esta versión necesita descargar la app nueva (APK / EXE).');
             this._show({
                 title: 'Actualización disponible',
                 body,
-                buttons: [['Descargar', () => this._openReleases()], ['Más tarde', () => this._skip()]]
+                buttons: [
+                    ['Descargar', () => this._openReleases()],
+                    ['Más tarde', () => this._skip()]
+                ]
             });
         } else {
             body.push(`Descarga: ${changed.length} archivos, ${(size / 1048576).toFixed(1)} MB`);
             this._show({
                 title: 'Actualización disponible',
                 body,
-                buttons: [['Actualizar', () => this.apply(changed)], ['Más tarde', () => this._skip()]]
+                buttons: [
+                    ['Actualizar', () => this.apply(changed)],
+                    ['Más tarde', () => this._skip()]
+                ]
             });
         }
         return { version: this.remote.version, changed };
@@ -144,7 +169,10 @@ export class Updater {
         const ref = this.remote.ref || 'main';
         if (ref === 'main') return ['main'];
         try {
-            const r = await fetch(`${RAW}/${ref}/index.html`, { method: 'HEAD', cache: 'no-store' });
+            const r = await fetch(`${RAW}/${ref}/index.html`, {
+                method: 'HEAD',
+                cache: 'no-store'
+            });
             if (r.ok) return [ref, 'main'];
         } catch {
             /* sin etiqueta todavía */
@@ -162,14 +190,29 @@ export class Updater {
             const refs = await this._ref();
             const bases = refs.map((r) => `${RAW}/${r}`);
             if (plat === 'electron') {
-                const files = changed.map((p) => ({ path: p, sha1: remote.files[p][0], size: remote.files[p][1] }));
-                this._progress(`Descargando ${files.length} archivos (${mb(this.changedSize || 0)} MB)…`, 0);
+                const files = changed.map((p) => ({
+                    path: p,
+                    sha1: remote.files[p][0],
+                    size: remote.files[p][1]
+                }));
+                this._progress(
+                    `Descargando ${files.length} archivos (${mb(this.changedSize || 0)} MB)…`,
+                    0
+                );
                 const off = window.sgnative.onProgress?.((pr) => {
                     const pct = pr.total ? pr.bytes / pr.total : pr.done / Math.max(1, pr.count);
-                    this._progress(`${pr.done}/${pr.count} archivos · ${mb(pr.bytes)} / ${mb(pr.total)} MB`, pct);
+                    this._progress(
+                        `${pr.done}/${pr.count} archivos · ${mb(pr.bytes)} / ${mb(pr.total)} MB`,
+                        pct
+                    );
                 });
                 try {
-                    await window.sgnative.update({ files, bases, version: remote.version, manifest: this.remoteBuf });
+                    await window.sgnative.update({
+                        files,
+                        bases,
+                        version: remote.version,
+                        manifest: this.remoteBuf
+                    });
                 } finally {
                     off?.();
                 }
@@ -186,8 +229,16 @@ export class Updater {
             console.warn('[updater]', e);
             this._show({
                 title: 'Error al actualizar',
-                body: ['No se pudo completar la descarga.', String(e.message || e), 'Puedes reintentar o descargar la app completa.'],
-                buttons: [['Reintentar', () => ((this.busy = false), this.apply(changed))], ['Descargar app', () => this._openReleases()], ['Cerrar']]
+                body: [
+                    'No se pudo completar la descarga.',
+                    String(e.message || e),
+                    'Puedes reintentar o descargar la app completa.'
+                ],
+                buttons: [
+                    ['Reintentar', () => ((this.busy = false), this.apply(changed))],
+                    ['Descargar app', () => this._openReleases()],
+                    ['Cerrar']
+                ]
             });
         } finally {
             this.busy = false;
@@ -206,9 +257,18 @@ export class Updater {
         if (manifest.some((m) => !m.file_hash)) throw new Error('Manifiesto sin sha256');
         // el propio manifiesto también va dentro de la versión nueva
         const digest = await crypto.subtle.digest('SHA-256', this.remoteBuf);
-        const mhash = [...new Uint8Array(digest)].map((b) => b.toString(16).padStart(2, '0')).join('');
-        manifest.push({ file_name: 'update/manifest.json', file_hash: mhash, download_url: `${RAW}/main/update/manifest.json` });
-        this._progress(`Descargando ${this._diff().length} archivos nuevos (${(this.changedSize / 1048576).toFixed(1)} MB)…`, 0);
+        const mhash = [...new Uint8Array(digest)]
+            .map((b) => b.toString(16).padStart(2, '0'))
+            .join('');
+        manifest.push({
+            file_name: 'update/manifest.json',
+            file_hash: mhash,
+            download_url: `${RAW}/main/update/manifest.json`
+        });
+        this._progress(
+            `Descargando ${this._diff().length} archivos nuevos (${(this.changedSize / 1048576).toFixed(1)} MB)…`,
+            0
+        );
         let sub = null;
         try {
             const P = window.Capacitor?.Plugins?.CapacitorUpdater;

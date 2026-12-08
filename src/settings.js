@@ -5,11 +5,22 @@
  */
 const KEY = 'sgs_settings_v1';
 
-const DEFAULTS = {
+export const DEFAULTS = {
+    // gráficos
     quality: 'ultra', // 'alta' = texturas originales · 'ultra' = texturas con IA y doble resolución
-    aspect: 'cuero', // aspecto de armadura del Gladiador
+    fpsCap: 60, // 30 · 60 · 120 · 144 · 0 = sin límite
+    renderScale: 1, // resolución interna: 0,5 · 0,75 · 1
+    shadows: true,
+    damageNumbers: true,
+    effects: 'altos', // 'altos' · 'bajos'
     showFps: false,
-    sound: true
+    // sonido (0–100)
+    master: 80,
+    music: 60,
+    sfx: 80,
+    mute: false,
+    // personaje
+    aspect: 'cuero' // aspecto de armadura del Gladiador
 };
 
 let cache = null;
@@ -40,7 +51,9 @@ const BEST_KEY = 'sgs_best_v1';
 
 export function loadBest() {
     try {
-        return JSON.parse(localStorage.getItem(BEST_KEY) || 'null') || { time: 0, kills: 0, level: 1 };
+        return (
+            JSON.parse(localStorage.getItem(BEST_KEY) || 'null') || { time: 0, kills: 0, level: 1 }
+        );
     } catch {
         return { time: 0, kills: 0, level: 1 };
     }
