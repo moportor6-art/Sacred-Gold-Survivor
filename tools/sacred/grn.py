@@ -216,7 +216,8 @@ class Granny:
             parent = self.u(nd.o)
             t = self.fs(nd.o + 4, 3)
             q = self.fs(nd.o + 16, 4)
-            out.append({'parent': parent, 't': np.array(t), 'q': np.array(q)})
+            sc = np.array(self.fs(nd.o + 32, 9)).reshape(3, 3)  # escala/cizalla (Biped la usa mucho)
+            out.append({'parent': parent, 't': np.array(t), 'q': np.array(q), 's': sc})
         return out
 
     def bone_ties(self):
@@ -237,19 +238,34 @@ class Granny:
         return out
 
     # -- animaciones
-    def anims(self):
+    def anims(self, baked_dt=0.05375):
+        """Pistas por hueso. Hay dos codificaciones:
+        - con claves: id, 5 desconocidos, nº de claves (traslación, rotación, escala), 4 desconocidos,
+          tiempos de cada pista y luego claves (12 B traslación, 16 B cuaternión, 36 B escala 3x3)
+        - "horneada" (id, 0, 0, ...): frames de 68 B desde id+12: tiempo, traslación,
+          cuaternión y escala 3x3."""
         out = []
         for nd in self.all(0x1204):
             o = nd.o
             bid = self.u(o)
+            w = self.us(o, 4)
+            if w[1] == 0 and w[2] == 0:
+                n = (self.end_of(o) - o - 12) // 68
+                arr = np.array(self.fs(o + 12, n * 17)).reshape(-1, 17)
+                times = arr[:, 0]
+                out.append({'id': bid, 'tt': times, 'qt': times, 'st': times, 't': arr[:, 1:4],
+                            'q': arr[:, 4:8], 's': arr[:, 8:17].reshape(-1, 3, 3)})
+                continue
             nt, nq, nu = self.us(o + 24, 3)
-            p = o + 40
+            p = o + 52
             tt = self.fs(p, nt); p += 4 * nt
             qt = self.fs(p, nq); p += 4 * nq
-            p += 4 * nu
+            st = self.fs(p, nu); p += 4 * nu
             tr = np.array(self.fs(p, nt * 3)).reshape(-1, 3); p += 12 * nt
             qs = np.array(self.fs(p, nq * 4)).reshape(-1, 4); p += 16 * nq
-            out.append({'id': bid, 'tt': np.array(tt), 'qt': np.array(qt), 't': tr, 'q': qs})
+            ss = np.array(self.fs(p, nu * 9)).reshape(-1, 3, 3)
+            out.append({'id': bid, 'tt': np.array(tt), 'qt': np.array(qt), 'st': np.array(st),
+                        't': tr, 'q': qs, 's': ss})
         return out
 
 
@@ -285,12 +301,15 @@ def anim_bone_names(g):
     return out
 
 
-def mat(q, t):
+def mat(q, t, s=None):
+    """Transformación local (convención de filas): v' = v · S · R + t."""
     x, y, z, w = q
     m = np.eye(4)
     m[0, :3] = [1 - 2 * (y * y + z * z), 2 * (x * y + z * w), 2 * (x * z - y * w)]
     m[1, :3] = [2 * (x * y - z * w), 1 - 2 * (x * x + z * z), 2 * (y * z + x * w)]
     m[2, :3] = [2 * (x * z + y * w), 2 * (y * z - x * w), 1 - 2 * (x * x + y * y)]
+    if s is not None:
+        m[:3, :3] = np.asarray(s) @ m[:3, :3]
     m[3, :3] = t
     return m  # convención de filas: v' = v · M
 

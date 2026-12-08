@@ -107,9 +107,11 @@ Los personajes de Sacred son modelos 3D (Granny 1.2b), no sprites: se pre-render
 - ✅ Gladiador, lobo y murciélago renderizados con sus texturas (`docs/img/0.02-modelos.png`)
 - ❌ Elegir la textura correcta del torso del Gladiador (hay varias versiones; va con los "aspectos" de la 0.04)
 
-### 0.03 · Animaciones (prueba) ❌
-- ❌ Decodificar los `.GRN` de animación y aplicarlos al esqueleto
-- ❌ Gladiador corriendo, quieto, atacando, recibiendo golpe y muriendo
+### 0.03 · Animaciones (prueba) ✅
+- ✅ Decodificar los `.GRN` de animación (las dos codificaciones: con claves y "horneada") y aplicarlos al esqueleto con escala de Biped (`tools/sacred/model.py`)
+- ✅ Gladiador quieto, corriendo, atacando, recibiendo golpe y muriendo (`docs/img/0.03-gladiador.png`)
+- ✅ Lobo con las mismas 5 animaciones (`docs/img/0.03-lobo.png`)
+- ✅ Vista previa de cualquier modelo + animaciones en PNG y GIF (`tools/sacred/preview.py`)
 
 ### 0.04 · Pre-render y texturas con IA (prueba) ❌
 - ❌ Texturas del Gladiador y ~5 monstruos escaladas con IA

@@ -21,11 +21,11 @@ class Models:
         return Granny(read_entry(self.p, self.idx[name.upper()])[1])
 
 
-def parts(g):
-    """Lista de piezas: dict(verts Nx3, tris Mx3, uv Mx3x2, tex, weights, mesh)."""
-    meshes = g.meshes()
-    mats = g.material_textures()
-    tps = g.texture_polys()
+def mesh_order(g, meshes=None, tps=None):
+    """Granny usa un orden propio de mallas (el de materiales y vínculos de huesos), distinto del
+    orden del archivo. Devuelve {indice_granny: indice_en_archivo}, emparejando por polígonos."""
+    meshes = meshes or g.meshes()
+    tps = tps if tps is not None else g.texture_polys()
     # El índice de malla de los materiales no sigue el orden del archivo: se empareja por número
     # de polígonos (y por rango de UV si hay empate).
     need = {}
@@ -41,14 +41,34 @@ def parts(g):
             cand = [k for k in free if len(meshes[k]['faces']) >= nf]
         remap[mi] = cand[0]
         free.remove(cand[0])
+    return remap
+
+
+def mesh_ties(g, remap):
+    """Por malla del archivo: lista de huesos del esqueleto a los que apuntan sus pesos."""
+    out = {}
+    for k, c3 in enumerate(g.all(0x0C03)):
+        ties = [g.u(n.o) for n in c3.walk() if n.t == 0x0C0A]
+        if k in remap:
+            out[remap[k]] = ties
+    return out
+
+
+def parts(g):
+    """Lista de piezas: dict(verts Nx3, tris Mx3, uv Mx3x2, tex, weights, ties, mesh)."""
+    meshes = g.meshes()
+    mats = g.material_textures()
+    tps = g.texture_polys()
+    remap = mesh_order(g, meshes, tps)
+    ties = mesh_ties(g, remap)
     out = []
     for mi, mat_i, polys in tps:
         m = meshes[remap[mi]]
         faces = m['faces'][polys[:, 0], :3]
         uv = m['uv'][polys[:, 1:4]]
-        out.append({'mesh': mi, 'verts': m['points'], 'tris': faces, 'uv': uv,
+        out.append({'mesh': remap[mi], 'verts': m['points'], 'tris': faces, 'uv': uv,
                     'tex': mats[mat_i - 1] if 0 < mat_i <= len(mats) else None,
-                    'weights': m['weights']})
+                    'weights': m['weights'], 'ties': ties.get(remap[mi], [])})
     return out
 
 
@@ -56,7 +76,108 @@ def rest_world(bones):
     """Matrices mundo de la pose de reposo (convención de filas)."""
     W = [None] * len(bones)
     for i, b in enumerate(bones):
-        local = mat(b['q'], b['t'])
+        local = mat(b['q'], b['t'], b.get('s'))
         par = b['parent']
         W[i] = local if par == i else local @ W[par]
     return W
+
+
+def quat_slerp(a, b, f):
+    d = np.dot(a, b)
+    if d < 0:
+        b, d = -b, -d
+    if d > 0.9995:
+        r = a + f * (b - a)
+    else:
+        th = np.arccos(d)
+        r = (np.sin((1 - f) * th) * a + np.sin(f * th) * b) / np.sin(th)
+    return r / np.linalg.norm(r)
+
+
+def track_at(times, keys, t, quat=False):
+    if len(keys) == 0:
+        return None
+    if len(keys) == 1 or t <= times[0]:
+        return keys[0]
+    if t >= times[-1]:
+        return keys[-1]
+    i = int(np.searchsorted(times, t) - 1)
+    f = (t - times[i]) / max(times[i + 1] - times[i], 1e-9)
+    if quat:
+        return quat_slerp(keys[i], keys[i + 1], f)
+    return keys[i] + f * (keys[i + 1] - keys[i])
+
+
+class Anim:
+    """Animación (.GRN de animación) aplicable a cualquier modelo por nombre de hueso."""
+
+    def __init__(self, g):
+        names = anim_bone_names(g)
+        # Jerarquía propia de la animación (p. ej. Bip01 cuelga de __Root, no de Root como en el modelo)
+        ab, abn = g.bones(), bone_names(g)
+        self.parent = {abn[i]: abn[b['parent']] for i, b in enumerate(ab) if b['parent'] != i}
+        self.tracks = {}
+        self.length = 0.0
+        for nm, a in zip(names, g.anims()):
+            if nm is None:
+                continue
+            self.tracks[nm] = a
+            if len(a['tt']):
+                self.length = max(self.length, float(a['tt'][-1]))
+            if len(a['qt']):
+                self.length = max(self.length, float(a['qt'][-1]))
+
+
+def pose(bones, names, anim=None, t=0.0, in_place=True):
+    """Matrices de deformación por hueso: inv(reposo) · animada (convención de filas).
+    Los huesos animados usan la jerarquía del archivo de animación."""
+    rest = rest_world(bones)
+    idx = {n: i for i, n in enumerate(names)}
+    W = [None] * len(bones)
+
+    def world(i):
+        if W[i] is not None:
+            return W[i]
+        b = bones[i]
+        q, tr, sc = b['q'], b['t'], b.get('s')
+        par = b['parent'] if b['parent'] != i else None
+        nm = names[i]
+        if anim is not None and nm in anim.tracks:
+            a = anim.tracks[nm]
+            qq = track_at(a['qt'], a['q'], t, quat=True)
+            tt = track_at(a['tt'], a['t'], t)
+            ss = track_at(a['st'], a['s'], t) if len(a.get('s', ())) else None
+            if qq is not None:
+                q = qq
+            if tt is not None:
+                tr = np.array(tt, dtype=float)
+                if in_place and nm == 'Bip01':
+                    tr = tr.copy()
+                    tr[:2] = 0.0
+            if ss is not None:
+                sc = ss
+            pn = anim.parent.get(nm)
+            par = idx.get(pn, par) if pn is not None else None
+        local = mat(q, tr, sc)
+        W[i] = local if par is None else local @ world(par)
+        return W[i]
+
+    for i in range(len(bones)):
+        world(i)
+    return [np.linalg.inv(rest[i]) @ W[i] for i in range(len(bones))]
+
+
+def skin(part, skinmats):
+    """Vértices deformados de una pieza."""
+    v = part['verts']
+    ws, ties = part['weights'], part['ties']
+    if not ws or not ties:
+        return v
+    out = np.zeros_like(v, dtype=np.float64)
+    vh = np.hstack([v, np.ones((len(v), 1))])
+    for k, wl in enumerate(ws):
+        acc = np.zeros(4)
+        for b, w in wl:
+            acc += w * (vh[k] @ skinmats[ties[b]])
+        out[k] = acc[:3]
+    return out

@@ -70,6 +70,16 @@ libre de Ultima Online "Iris", que usa la misma versión):
 | `0E02/0E06` | Por (malla, material): triángulos con sus índices de UV |
 | `1204` | Animación por hueso: tiempos y claves de traslación y rotación |
 
+Detalles que importan para animar:
+
+- Cada hueso (`0506`) guarda padre, traslación, cuaternión **y una matriz 3×3 de escala/cizalla**.
+  Los Biped de Sacred (sobre todo los cuadrúpedos) usan mucha escala; sin ella el esqueleto no
+  encaja con la malla. Local = escala · rotación, luego traslación; se hereda del padre.
+- Animaciones (`1204`) en dos codificaciones: con claves (tiempos y claves de traslación,
+  rotación y escala 3×3) y "horneada" (frames de 68 B: tiempo, traslación, cuaternión, escala).
+- La jerarquía de la animación puede diferir del modelo (en la animación `Bip01` cuelga de
+  `__Root`, en el modelo de `Root`): al animar se usa la jerarquía de la animación.
+
 Las UV van con la V hacia abajo (sin invertir). El índice de malla de los materiales no sigue el
 orden del archivo; se empareja por número de polígonos.
 
@@ -79,3 +89,4 @@ orden del archivo; se empareja por número de polígonos.
 | --- | --- | --- |
 | 0.01 | Muestras de texturas (GUI, Gladiador, Mago) para validar el formato | fuera del repo |
 | 0.02 | Gladiador, lobo y murciélago renderizados en pose de reposo | `docs/img/0.02-modelos.png` |
+| 0.03 | Gladiador y lobo con 5 animaciones (quieto, correr, atacar, golpe, morir) | `docs/img/0.03-*.png` |
