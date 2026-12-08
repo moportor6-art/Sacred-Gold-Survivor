@@ -17,7 +17,7 @@ Lector: `tools/sacred/pak.py`.
 | Archivo | Magia | Tamaño | Entradas | Qué contiene | Estado |
 | --- | --- | --- | --- | --- | --- |
 | `PAK/texture.pak` | TEX v3 | 821 MB | 25 534 | Todas las texturas (`.TGA`): pieles de héroes y monstruos, GUI, tiles ISO, minimapa, efectos | ✅ Decodificado (`tex.py`) |
-| `PAK/models.pak` | MDL v3 | 414 MB | 4 993 | **Modelos 3D y animaciones** en formato Granny 1.2b (`.GRN`, RAD Game Tools, 3ds Max 4) | ❌ Comprimido, falta decodificador |
+| `PAK/models.pak` | MDL v3 | 414 MB | 4 993 | **Modelos 3D y animaciones** en formato Granny 1.2b (`.GRN`, RAD Game Tools, 3ds Max 4) | ✅ Decodificado (`grn.py`, `model.py`) |
 | `PAK/MOTIONS.PAK` | MHP v1 | 0,6 MB | 3 423 | Datos de movimiento (curvas en `float`) | ❌ Por investigar |
 | `PAK/sound.pak` | SND v1 | 382 MB | 6 602 | Efectos y voces en WAV PCM 16 bits 44,1 kHz | ✅ Legible tal cual |
 | `PAK/tiles.pak` | ISO v3 | 6,5 MB | 90 132 | Definición de tiles isométricos (apuntan a texturas `ISO*`) | ❌ Para el modo clásico (1.1) |
@@ -52,13 +52,30 @@ Ejemplo del Gladiador: `GLADIATOR.GRN` (cuerpo), piezas como `GLAD_SA5_BODY.GRN`
 `GLADIATOR_HELMET_METAL.GRN`, y animaciones como `GLAD_RUN_1H`, `GLAD_IDLE_BH`, `GLAD_DYING_A`,
 `GLAD_ATTACK_STAB_A`, `GLAD_HORSE_RIDE`, `GLAD_SPECIAL_MULTI_2H`.
 
-Cada `.GRN` dentro de `models.pak` lleva una cabecera propia (`0x4A8` bytes, con tamaño original y
-tamaño comprimido) y después los datos de Granny comprimidos. Las herramientas de la comunidad
-para estos archivos son programas de Windows o dependen de `granny2.dll` (propietaria), así que
-hay que escribir un decodificador propio.
+Cada `.GRN` dentro de `models.pak` lleva una cabecera de Sacred (nombre y, en `0x28`, el tamaño
+del Granny) y después el archivo Granny 1.2b **sin comprimir**, que empieza en `0x100` (entradas de
+tipo 65) o en `0x4AA` (tipo 64). Se localiza por su magia `2A 30 39 04 18 46`.
+
+Estructura Granny 1 (decodificador propio en `tools/sacred/grn.py`, contrastado con el cliente
+libre de Ultima Online "Iris", que usa la misma versión):
+
+| Bloque | Contenido |
+| --- | --- |
+| `0200` | Tabla de textos (nombres de huesos, mallas, texturas) |
+| `0F03/0F00` | Objetos clave→valor (`__ObjectName`, `__FileName`) |
+| `0601` | Malla: `0801` puntos, `0802` normales, `0803` UV (puede haber varios juegos: se usa el primero), `0702` pesos, `0901` triángulos |
+| `0507/0506` | Esqueleto: padre, traslación y cuaternión de cada hueso |
+| `0C0A` | Vínculos peso→hueso |
+| `0301` / `0D00` | Texturas y materiales (material → textura) |
+| `0E02/0E06` | Por (malla, material): triángulos con sus índices de UV |
+| `1204` | Animación por hueso: tiempos y claves de traslación y rotación |
+
+Las UV van con la V hacia abajo (sin invertir). El índice de malla de los materiales no sigue el
+orden del archivo; se empareja por número de polígonos.
 
 ## Tandas extraídas
 
 | Versión | Qué | Dónde |
 | --- | --- | --- |
 | 0.01 | Muestras de texturas (GUI, Gladiador, Mago) para validar el formato | fuera del repo |
+| 0.02 | Gladiador, lobo y murciélago renderizados en pose de reposo | `docs/img/0.02-modelos.png` |

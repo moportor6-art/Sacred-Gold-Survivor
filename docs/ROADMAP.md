@@ -92,22 +92,30 @@ Ramas propuestas (se confirman con las combat arts reales de los archivos en la 
 
 ## Fase 0 · Recursos mínimos (lo más riesgoso, va primero)
 
-### 0.01 · Inventario (en curso)
+### 0.01 · Inventario ✅
 - ✅ Analizar todos los `.pak` y carpetas: formato, compresión y qué contiene cada uno (`docs/INVENTARIO.md`)
 - ✅ Lector de `.pak` y decodificador de texturas
-- ❌ Decidir cómo convertir los personajes 3D (ver INVENTARIO: no son sprites)
-- ❌ Lista de combat arts y habilidades reales por héroe → confirmar las ramas de clase
-- ❌ Plan de extracción: qué tanda va en cada versión
+- ✅ Decidido: pre-render de los modelos 3D a sprites (opción A)
+- ❌ Lista de combat arts y habilidades reales por héroe → confirmar las ramas de clase (pasa a la 0.11)
+- ✅ Plan de extracción: qué tanda va en cada versión
 
-### 0.02 · Extractor (prueba) ❌
-- ❌ Lector de `.pak` propio y decodificador de sprites
-- ❌ Solo el Gladiador y ~5 monstruos, todas sus direcciones y animaciones
-- ❌ Revisar si el equipo se ve en el héroe o si es un solo sprite
+### 0.02 · Modelos 3D (prueba) ✅
+Los personajes de Sacred son modelos 3D (Granny 1.2b), no sprites: se pre-renderizan a sprites
+(decisión "A": ligero en Android, misma base que el D2).
+- ✅ Decodificador propio de `.GRN` (`tools/sacred/grn.py`): mallas, UV, materiales, esqueleto, pesos y pistas de animación
+- ✅ Rasterizador propio con texturas y supermuestreo (`tools/sacred/render.py`)
+- ✅ Gladiador, lobo y murciélago renderizados con sus texturas (`docs/img/0.02-modelos.png`)
+- ❌ Elegir la textura correcta del torso del Gladiador (hay varias versiones; va con los "aspectos" de la 0.04)
 
-### 0.03 · Upscaling (prueba) ❌
-- ❌ Escalado con IA de esa tanda, cuidando contorno, transparencia y sin parpadeo
-- ❌ Atlas WebP + JSON para *Alta* (original) y *Ultra* (escalado)
-- ❌ Pipeline repetible y que se puede retomar
+### 0.03 · Animaciones (prueba) ❌
+- ❌ Decodificar los `.GRN` de animación y aplicarlos al esqueleto
+- ❌ Gladiador corriendo, quieto, atacando, recibiendo golpe y muriendo
+
+### 0.04 · Pre-render y texturas con IA (prueba) ❌
+- ❌ Texturas del Gladiador y ~5 monstruos escaladas con IA
+- ❌ Render en 16 direcciones a resolución alta con antialiasing, cámara isométrica de Sacred
+- ❌ Atlas WebP + JSON para *Alta* y *Ultra*; pipeline repetible
+- ❌ "Aspectos" de armadura por clase (piel, cuero, metal, set); capas por pieza más adelante
 
 ## Fase 1 · Núcleo survivor
 
