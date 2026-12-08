@@ -5,7 +5,7 @@ de **Vampire Survivors**. Android (APK) y Windows (EXE).
 
 **Filosofía:** poco y sólido antes que mucho a medias. Cada versión deja el juego jugable.
 **Orden:** primero sacar los recursos (lo más riesgoso) → núcleo survivor → presentación →
-campaña de Ancaria → Underworld → 1.0 → crossover con D2 Resurrected Survivor.
+campaña de Ancaria → Underworld → 1.0 → modo historia clásico → crossover con D2 Resurrected Survivor.
 
 **Base técnica:** la misma que el D2 (HTML5 Canvas + JavaScript sin dependencias, Electron
 para Windows, Capacitor para Android y el actualizador rápido sin reinstalar la APK). Usar la
@@ -157,7 +157,16 @@ Ramas propuestas (se confirman con las combat arts reales de los archivos en la 
 
 ### 1.0 · Versión final ❌
 
-### Después de la 1.0 · Crossover ❌
+## Después de la 1.0 estable
+
+### 1.x · Modo historia clásico ❌
+Un modo aparte que se juega como el Sacred original, no como survivor:
+- ❌ Ancaria como mundo abierto continuo, explorable, con sus pueblos y mazmorras
+- ❌ Combate clásico (sin oleadas), con NPCs, misiones secundarias, mercaderes y herrero
+- ❌ Campaña completa de Sacred y luego de Underworld, con sus cinemáticas
+- ❌ Comparte héroes, clases, objetos y partidas guardadas con el modo survivor
+
+### Crossover ❌
 - ❌ Modo crossover con D2 Resurrected Survivor (cuando los dos estén en 1.0)
 
 ---
