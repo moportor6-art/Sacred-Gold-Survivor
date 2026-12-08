@@ -174,6 +174,14 @@ Un modo aparte que se juega como el Sacred original, no como survivor:
   - Al cumplir un paso, cambia sola al siguiente; el objetivo también se marca en el minimapa
   - Se puede fijar en una misión secundaria y volver a la principal cuando quieras
   - Se puede apagar en Opciones para explorar libre
+- ❌ **Pueblo seguro como base**: los dos modos quedan unidos dentro del mundo, sin saltar al menú.
+  - Un pueblo seguro (sin enemigos) donde aparece el héroe; ahí están el mercader, el herrero y el cofre
+  - Un **NPC del modo survivor** en el pueblo: al hablarle se elige arena y dificultad y se entra
+    directo; al terminar (o morir) se vuelve al pueblo con lo ganado
+  - Al acabar la campaña, el héroe sigue en el pueblo: el juego no termina, sigue con el survivor,
+    las dificultades altas y las misiones secundarias
+  - Las arenas del survivor se desbloquean al llegar a su región en la historia
+- ❌ Más adelante, ese mismo NPC (u otro a su lado) abre el **portal del crossover** con el D2
 
 ### Crossover ❌
 - ❌ Modo crossover con D2 Resurrected Survivor (cuando los dos estén en 1.0)
