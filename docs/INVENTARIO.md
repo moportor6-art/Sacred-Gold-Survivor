@@ -20,7 +20,7 @@ Lector: `tools/sacred/pak.py`.
 | `PAK/models.pak` | MDL v3 | 414 MB | 4 993 | **Modelos 3D y animaciones** en formato Granny 1.2b (`.GRN`, RAD Game Tools, 3ds Max 4) | ✅ Decodificado (`grn.py`, `model.py`) |
 | `PAK/MOTIONS.PAK` | MHP v1 | 0,6 MB | 3 423 | Datos de movimiento (curvas en `float`) | ❌ Por investigar |
 | `PAK/sound.pak` | SND v1 | 382 MB | 6 602 | Efectos y voces en WAV PCM 16 bits 44,1 kHz | ✅ Legible tal cual |
-| `PAK/tiles.pak` | ISO v3 | 6,5 MB | 90 132 | Definición de tiles isométricos (apuntan a texturas `ISO*`) | ❌ Para el modo clásico (1.1) |
+| `PAK/tiles.pak` | ISO v3 | 6,5 MB | 90 132 | Definición de tiles: registros de 64 bytes = nombre del atlas `ISO*.TGA` + índice del rombo (18 por atlas); sin datos de paso (estarán en `World/sectors`) | 🟡 Leído en la 0.13; el mapa real para el modo clásico (1.1) |
 | `PAK/mixed.pak` | MIX | 14 MB | 32 096 | Mezclas de tiles del suelo (`MIX*`) | ❌ Para el modo clásico (1.1) |
 | `PAK/Creature.pak`, `Weapon.pak`, `Items*.pak` | CIF/WPN/ITM | — | — | Tablas de datos (criaturas, armas, objetos), no son archivos | ❌ Por investigar |
 | `PAK/sndProfiles.pak` | SPF | 1,5 MB | — | Perfiles de sonido: nombre + ranuras de 8 índices `u16` a `sound.pak` (criaturas: 0 ataque, 1 dolor, 2 muerte) | ✅ Tanda 0.12 (`audio.py`) |
@@ -91,3 +91,10 @@ orden del archivo; se empareja por número de polígonos.
 | 0.02 | Gladiador, lobo y murciélago renderizados en pose de reposo | `docs/img/0.02-modelos.png` |
 | 0.03 | Gladiador y lobo con 5 animaciones (quieto, correr, atacar, golpe, morir) | `docs/img/0.03-*.png` |
 | 0.04 | Gladiador (4 aspectos) y 5 monstruos pre-renderizados en 16 direcciones, *Alta* y *Ultra*; 15 texturas escaladas con IA | `assets/sacred/` |
+
+## Tanda 0.13 · Obstáculos de la arena
+
+- Rocas: 238 rombos completos de 100×50 de los atlas de acantilados `ISO623–655` (`tools/sacred/obstacles.py`), agrupados por atlas para que cada roca tenga un tono parejo.
+- Lava: los 50 cuadros animados `A_LAVA00–49.TGA` (128×128, sin costuras). También existe `A_SCHWEFEL00–19` (azufre) para más adelante.
+- Ultra: las mismas texturas escaladas con IA (x2) recortando los mismos rombos 3 px hacia dentro para evitar costuras.
+- No hay agua en losetas: las texturas turquesa de `ISO4xxx` son hielo y cristal.

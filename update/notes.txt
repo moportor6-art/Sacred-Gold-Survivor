@@ -1,4 +1,4 @@
-Combos: encadena de 2 a 4 combat arts en un solo ataque (Pausa > Combos). El primero se arma solo.
-Sonido original de Sacred: música de menú y combate, golpes, gritos y monstruos.
-Opciones de gráficos: límite de FPS (30, 60, 120, 144 o sin límite), resolución interna, sombras, números de daño y efectos.
-Opciones de sonido: volumen general, de música y de efectos, y silencio.
+Arena con límites: acantilados alrededor, rocas y pozas de lava animada originales de Sacred, distintas en cada partida.
+Salto atronador ahora salta de verdad hacia el enemigo; puede pasar por encima de la lava, nunca a través de las rocas.
+Movimiento seguro: nunca acabarás dentro de una roca, de la lava ni fuera del mapa; si no hay sitio para caer, el salto no se gasta.
+Los monstruos rodean las rocas y la lava para alcanzarte.

@@ -17,6 +17,8 @@ module.exports = [
                 window: 'readonly',
                 Audio: 'readonly',
                 MessageChannel: 'readonly',
+                Path2D: 'readonly',
+                DOMMatrix: 'readonly',
                 TextDecoder: 'readonly',
                 crypto: 'readonly',
                 document: 'readonly',

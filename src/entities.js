@@ -12,6 +12,7 @@ export class Player {
         this.x = 0;
         this.y = 0;
         this.radius = CONFIG.PLAYER_RADIUS;
+        this.z = 0; // altura en los saltos
         this.level = 1;
         this.xp = 0;
         this.applyLevel();
@@ -63,7 +64,7 @@ export class Player {
         drawShadow(ctx, this.x, this.y, 20);
         if (this.buffs.dagas > 0) drawAura(ctx, this.x, this.y, 'dagas', this.t);
         if (this.buffs.valor > 0) drawAura(ctx, this.x, this.y, 'valor', this.t);
-        this.anim.draw(ctx, this.x, this.y, { flash: this.flash > 0 ? 0.6 : 0 });
+        this.anim.draw(ctx, this.x, this.y - this.z, { flash: this.flash > 0 ? 0.6 : 0 });
     }
 }
 

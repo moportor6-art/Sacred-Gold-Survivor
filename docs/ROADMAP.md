@@ -140,7 +140,7 @@ Los personajes de Sacred son modelos 3D (Granny 1.2b), no sprites: se pre-render
 - ✅ Runas: caen de los élites (y a veces de cualquiera) y suben el nivel (1–10): más daño, área y duración y algo menos de regeneración
 - ✅ Hasta 5 equipadas; al subir de nivel se elige entre 3 opciones (aprender, subir con runa o atributos)
 - ✅ Efectos: aturdir, miedo, empujones, aura de espinas, aura de valor, arma arrojada
-- ❌ Salto atronador todavía golpea en el sitio: el salto con desplazamiento va en la 0.13
+- ✅ Salto atronador con desplazamiento real (hecho en la 0.13)
 
 ### 0.12 · Combos ✅
 - ✅ Hasta 2 combos de 2 a 4 combat arts encadenadas en un solo ataque (+15 % de daño por parte extra, golpes un 15 % más rápidos)
@@ -149,9 +149,13 @@ Los personajes de Sacred son modelos 3D (Granny 1.2b), no sprites: se pre-render
 - ✅ Adelantado de la 0.41: opciones de gráficos (límite de FPS 30/60/120/144/sin límite, resolución interna, sombras, números de daño, efectos, mostrar FPS) y de sonido (general, música, efectos, silencio)
 - ✅ Adelantado de la 0.43: música y efectos originales en `.ogg` (golpes, gritos del héroe, ataque/dolor/muerte de cada monstruo, música de menú, combate, muerte y jingles)
 
-### 0.13 · Movimiento seguro ❌
-- ❌ Saltos y teletransportes con los 5 filtros de seguridad
-- ❌ Pruebas en bordes, paredes y agua
+### 0.13 · Movimiento seguro ✅
+- ✅ Arena con límites: rodeada de acantilados y con rocas y pozas de lava al azar en cada partida (rombos de roca de los atlas `ISO6xx` y lava animada `A_LAVA00–49` originales, Alta y Ultra)
+- ✅ Módulo `world.js` con los 5 filtros: recorte a los límites, punto libre más cercano en la misma dirección, el salto se corta en la roca (la lava se sobrevuela), cancelar sin gastar la recarga y bordes duros
+- ✅ Salto atronador salta de verdad hacia el enemigo y cae junto a él; héroe y monstruos rodean rocas y lava
+- ✅ Pruebas automáticas de los 5 filtros en bordes, paredes y lava (`test/world.test.js`) y partida de prueba sin nadie dentro de una roca
+- ❌ Agua: el agua de Sacred no viene en losetas (la pinta el motor); llegará con el mapa real del modo clásico (1.1). Mientras, la lava hace de líquido
+- ❌ Teletransportes: el Gladiador no tiene; el módulo ya los admite (`safeDest` sin `jump`) para los héroes de la 0.2
 
 ### 0.14 · Atributos y equipo ❌
 - ❌ Atributos, vida, regeneración y pociones al estilo Sacred

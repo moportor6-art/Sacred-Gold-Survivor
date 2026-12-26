@@ -18,6 +18,7 @@ import { Blade, Burst, Ring, RuneDrop } from './effects.js';
 import { Corpse, FloatText, Monster, Player, XpOrb } from './entities.js';
 import { SpatialHash } from './spatial-hash.js';
 import { loadSprite, quality, setShadows } from './sprites.js';
+import { World } from './world.js';
 
 const TAU = Math.PI * 2;
 const RUNE_CHANCE = 0.012;
@@ -88,6 +89,11 @@ export class Game {
         this._fpsAcc = 0;
         this._fpsN = 0;
         this._loadGround();
+        // arena con bordes, rocas y lava (nueva en cada partida)
+        this.world = new World({ seed: (Math.random() * 1e9) | 0 });
+        World.loadArt(quality())
+            .then((a) => (this.world.art = a))
+            .catch((e) => console.warn('[world] arte', e));
         for (const id of Object.keys(COMBAT_ARTS)) caIcon(id);
         this.resize();
     }
@@ -194,8 +200,22 @@ export class Game {
         const moving = mv.x !== 0 || mv.y !== 0;
         const busy = p.attacking || p.casting;
         const speed = CONFIG.PLAYER_SPEED * p.speedMul * (busy ? 0.55 : 1);
-        p.x += mv.x * speed * dt;
-        p.y += mv.y * speed * dt;
+        const leap = p.casting?.leap;
+        if (leap) {
+            // en el aire: trayectoria ya validada por safeDest (los 5 filtros)
+            const f = Math.max(
+                0,
+                Math.min(1, (p.anim.progress - 0.12) / (p.casting.stats.hitAt - 0.12))
+            );
+            p.x = leap.fx + (leap.tx - leap.fx) * f;
+            p.y = leap.fy + (leap.ty - leap.fy) * f;
+            p.z = Math.sin(f * Math.PI) * leap.h;
+            p.invuln = Math.max(p.invuln, f < 1 ? 0.05 : 0);
+            this.world.clamp(p);
+        } else {
+            p.z = 0;
+            this.world.move(p, mv.x * speed * dt, mv.y * speed * dt, p.radius);
+        }
 
         if (p.casting) {
             const c = p.casting;
@@ -245,18 +265,57 @@ export class Game {
         const p = this.player;
         if (s.kind === 'target' || s.kind === 'missile')
             return this.grid.findNearest(p.x, p.y, s.reach + 20);
+        if (s.kind === 'area' && s.leap) return this.grid.findNearest(p.x, p.y, s.leap);
         if (s.kind === 'area') return this.grid.findNearest(p.x, p.y, s.radius * 0.8) ? true : null;
         if (s.kind === 'buff') return this.grid.findNearest(p.x, p.y, 220) ? true : null;
         return null;
     }
 
+    /** Empieza una combat art. Devuelve false si no se puede (salto sin sitio donde caer). */
     _startArt(id, target, combo = null) {
         const p = this.player;
         const s = caStats(id, p.arts[id]);
+        let leap = null;
+        if (s.leap && target && target !== true) {
+            const dx = target.x - p.x;
+            const dy = target.y - p.y;
+            const d = Math.hypot(dx, dy) || 1;
+            if (d > target.radius + 40) {
+                // caer junto al enemigo, no encima
+                const stop = d - (target.radius + p.radius) * 0.8;
+                const dest = this.world.safeDest(
+                    p.x,
+                    p.y,
+                    p.x + (dx / d) * stop,
+                    p.y + (dy / d) * stop,
+                    {
+                        jump: true,
+                        r: p.radius,
+                        minDist: 40
+                    }
+                );
+                if (!dest) return false; // filtro 4: sin destino válido no se lanza
+                leap = {
+                    fx: p.x,
+                    fy: p.y,
+                    tx: dest.x,
+                    ty: dest.y,
+                    h: 40 + Math.hypot(dest.x - p.x, dest.y - p.y) * 0.18
+                };
+            }
+        }
         if (target && target !== true) p.anim.face(target.x - p.x, target.y - p.y);
         const t = (combo ? s.time * 0.85 : s.time) / p.speedMul;
         p.anim.playFor(s.anim, t);
-        p.casting = { id, stats: s, target: target === true ? null : target, fired: false, combo };
+        p.casting = {
+            id,
+            stats: s,
+            target: target === true ? null : target,
+            fired: false,
+            combo,
+            leap
+        };
+        return true;
     }
 
     /** Lanza el primer combo listo y, si no, la primera combat art lista que tenga objetivo. */
@@ -268,8 +327,9 @@ export class Game {
             if (!cs.valid) continue;
             const target = this._artTarget(caStats(cs.ids[0], p.arts[cs.ids[0]]));
             if (!target) continue;
+            if (!this._startArt(cs.ids[0], target, { k, step: 0, ids: cs.ids, bonus: cs.bonus }))
+                continue;
             p.comboCd[k] = cs.cd;
-            this._startArt(cs.ids[0], target, { k, step: 0, ids: cs.ids, bonus: cs.bonus });
             this.texts.push(new FloatText(p.x, p.y - 104, `¡Combo ${k + 1}!`, '#ffb347', 16));
             this.sfx('heroe_grito', { volume: 0.6, maxVoices: 1, minGap: 1.2 });
             return true;
@@ -278,7 +338,7 @@ export class Game {
             if ((p.artCd[id] || 0) > 0) continue;
             const target = this._artTarget(caStats(id, p.arts[id]));
             if (!target) continue;
-            this._startArt(id, target);
+            if (!this._startArt(id, target)) continue;
             p.artCd[id] = caStats(id, p.arts[id]).cd;
             this.sfx('heroe_grito', { volume: 0.5, maxVoices: 1, minGap: 2.5 });
             return true;
@@ -292,9 +352,12 @@ export class Game {
         if (step >= c.combo.ids.length || this.player.dead) return;
         const id = c.combo.ids[step];
         const s = caStats(id, this.player.arts[id]);
-        const target = this._artTarget(s) || (s.kind === 'area' ? true : null);
+        const target = this._artTarget(s) || (s.kind === 'area' && !s.leap ? true : null);
         if (!target) return;
-        this._startArt(id, target, { ...c.combo, step });
+        if (!this._startArt(id, target, { ...c.combo, step })) {
+            // el salto no tiene dónde caer: se lo salta y sigue con el resto del combo
+            this._nextComboStep({ combo: { ...c.combo, step } });
+        }
     }
 
     _hit(m, amount, color = '#f4ead2', size = 14) {
@@ -452,19 +515,62 @@ export class Game {
         }
     }
 
-    _spawnOne(id) {
-        const a = Math.random() * TAU;
+    /** Punto libre justo fuera de la pantalla (dentro de la arena y sin rocas ni lava). */
+    _ringPoint(r) {
+        const p = this.player;
         const rx = this.viewW / 2 + CONFIG.SPAWN_MARGIN;
         const ry = this.viewH / 2 + CONFIG.SPAWN_MARGIN;
-        const x = this.player.x + Math.cos(a) * rx;
-        const y = this.player.y + Math.sin(a) * ry;
-        this.monsters.push(new Monster(id, x, y, monsterScale(this.time)));
+        const w = this.world;
+        for (let i = 0; i < 30; i++) {
+            const a = Math.random() * TAU;
+            const k = 1 + (i > 15 ? Math.random() * 0.6 : 0);
+            const x = p.x + Math.cos(a) * rx * k;
+            const y = p.y + Math.sin(a) * ry * k;
+            if (Math.abs(x) > w.halfW - w.margin - r || Math.abs(y) > w.halfH - w.margin - r)
+                continue;
+            if (w.free(x, y, r)) return { x, y };
+        }
+        return null;
+    }
+
+    _spawnOne(id) {
+        const pt = this._ringPoint(MONSTERS[id]?.radius ?? 20);
+        if (!pt) return;
+        this.monsters.push(new Monster(id, pt.x, pt.y, monsterScale(this.time)));
+    }
+
+    /** Persigue rodeando rocas y lava: si el camino recto está bloqueado, prueba en diagonal. */
+    _chase(m, ux, uy, dist) {
+        const w = this.world;
+        const r = m.radius * 0.6;
+        if (w.move(m, ux * dist, uy * dist, r) && w.free(m.x, m.y, r)) {
+            if (Math.random() < 0.01) m.detour = 0;
+            return;
+        }
+        const side = m.detour || (Math.random() < 0.5 ? 1 : -1);
+        for (const ang of [0.8, 1.4, 2.1]) {
+            const a = ang * side;
+            const c = Math.cos(a);
+            const s = Math.sin(a);
+            const dx = (ux * c - uy * s) * dist;
+            const dy = (ux * s + uy * c) * dist;
+            if (w.free(m.x + dx, m.y + dy, r)) {
+                m.x += dx;
+                m.y += dy;
+                m.detour = side;
+                return;
+            }
+        }
+        m.detour = -side;
     }
 
     _updateMonsters(dt) {
         const p = this.player;
+        const w = this.world;
         for (const m of this.monsters) {
             if (m.dead) continue;
+            const sx = m.x;
+            const sy = m.y;
             m.t += dt;
             m.anim.update(dt);
             m.flash = Math.max(0, m.flash - dt);
@@ -488,8 +594,7 @@ export class Game {
                 m.state = 'chase';
                 m.anim.face(-dx, -dy);
                 m.anim.play('rn');
-                m.x -= (dx / dist) * m.speed * 0.9 * dt;
-                m.y -= (dy / dist) * m.speed * 0.9 * dt;
+                this._chase(m, -dx / dist, -dy / dist, m.speed * 0.9 * dt);
             } else if (m.state === 'stagger') {
                 m.stateT -= dt;
                 if (m.stateT <= 0) {
@@ -529,8 +634,7 @@ export class Game {
                     m.anim.playFor('a1', m.def.attackTime);
                     this.sfx(m.id + '_ataque', { volume: 0.4, maxVoices: 2, minGap: 0.35 });
                 } else if (!p.dead) {
-                    m.x += (dx / dist) * m.speed * dt;
-                    m.y += (dy / dist) * m.speed * dt;
+                    this._chase(m, dx / dist, dy / dist, m.speed * dt);
                     m.anim.play('rn');
                 } else {
                     m.anim.play('nu');
@@ -558,10 +662,20 @@ export class Game {
             }
             // reciclar los que se quedaron muy lejos
             if (pd > Math.max(this.viewW, this.viewH) * 1.3) {
-                const a = Math.random() * TAU;
-                m.x = p.x + Math.cos(a) * (this.viewW / 2 + CONFIG.SPAWN_MARGIN);
-                m.y = p.y + Math.sin(a) * (this.viewH / 2 + CONFIG.SPAWN_MARGIN);
+                const pt = this._ringPoint(m.radius);
+                if (pt) {
+                    m.x = pt.x;
+                    m.y = pt.y;
+                }
+            } else if (!w.free(m.x, m.y, m.radius * 0.5)) {
+                // un empujón o la separación lo metió en roca o lava: vuelve a donde estaba
+                m.x = sx;
+                m.y = sy;
+                if (!w.free(m.x, m.y, m.radius * 0.5)) {
+                    m.kx = m.ky = 0;
+                }
             }
+            w.clamp(m);
         }
         this.monsters = this.monsters.filter((m) => !m.dead);
     }
@@ -709,6 +823,7 @@ export class Game {
             );
         }
         ctx.setTransform(z, 0, 0, z, ox, oy);
+        this.world.draw(ctx, this.cam, this.viewW, this.viewH, dt);
         ctx.imageSmoothingEnabled = true;
         ctx.imageSmoothingQuality = 'high';
 

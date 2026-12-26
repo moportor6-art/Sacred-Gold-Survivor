@@ -6,8 +6,8 @@
  *    tiene a quién golpear.
  *  - Las runas suben su nivel (1–10): más daño, área y duración, y regeneración algo más corta.
  *  - Hasta 5 equipadas a la vez.
- *  - Salto atronador golpea en el sitio; el salto con desplazamiento llega en la 0.13 con los
- *    filtros de movimiento seguro.
+ *  - Salto atronador salta de verdad hacia el enemigo (0.13) pasando por los 5 filtros de
+ *    movimiento seguro de world.js; si no hay sitio donde caer, no se lanza ni gasta la recarga.
  */
 
 export const MAX_SLOTS = 5;
@@ -73,11 +73,12 @@ export const COMBAT_ARTS = {
     },
     salto: {
         name: 'Salto atronador',
-        desc: 'Salta y al caer hace temblar el suelo: los enemigos de alrededor sufren daño y quedan aturdidos.',
+        desc: 'Salta hacia el enemigo y al caer hace temblar el suelo: los de alrededor sufren daño y quedan aturdidos. Puede saltar por encima de la lava, nunca a través de las rocas.',
         anim: 'jump',
         time: 1.0,
         cd: 10,
         kind: 'area',
+        leap: 300, // salta hacia el enemigo más cercano a esta distancia
         radius: 120,
         dmg: 1.8,
         stun: 1.2,
